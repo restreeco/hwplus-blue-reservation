@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hpblue-res-pwa-v2';
+const CACHE_NAME = 'hpblue-res-pwa-v3';
 const ASSETS = [
   './',
   './index.html',
