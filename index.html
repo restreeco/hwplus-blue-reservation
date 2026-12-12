@@ -538,7 +538,7 @@
       <section class="view" id="view-book">
         <div class="notice">
           <span class="ico" aria-hidden="true">🕊</span>
-          <div><b>면회</b>는 최소 하루 전(내일 이후)부터 예약 가능하며, 목·금·토·일 6개 시간대·시간당 2팀, <b>월·화·수</b>는 오후 하루 3건까지 예약됩니다. <b>외출·외박</b>은 같은 시간대에 건수 제한 없이 예약됩니다.</div>
+          <div><b>면회</b>는 최소 하루 전(내일 이후)부터 예약 가능합니다. <b>토·일</b>은 10:00·11:00·13:00·14:00·15:00·16:00 6개 시간대, <b>월~금</b>은 목욕 일정으로 오전이 제한되어 오후 13:00·14:00·15:00·16:00 4개 시간대에 예약할 수 있으며 시간당 <b>4팀</b>까지 접수합니다. <b>외출·외박</b>은 같은 시간대에 건수 제한 없이 예약됩니다.</div>
         </div>
 
         <ol class="stepper" id="stepper">
@@ -584,7 +584,7 @@
             <span><i style="background:#fdeeeb;border-color:#e0a49b"></i>마감</span>
             <span><i style="background:#1B2A8B;border-color:#142073"></i>선택</span>
           </div>
-          <p class="cal-note">날짜 아래 숫자(예: 3/3)는 그날 오후 예약 가능 건수입니다.</p>
+          <p class="cal-note">날짜 아래 숫자(예: 12/16)는 그날 남은 면회 자리(팀) 수입니다.</p>
         </div>
 
         <!-- step 2 : time -->
@@ -688,7 +688,7 @@
         <div class="card">
           <h2 class="card-title"><span class="num" style="background:var(--accent);color:#2A2000">i</span>이용 안내</h2>
           <ul class="info-list">
-            <li><b>면회 시간</b> — 최소 하루 전(내일 이후) 예약 필수 · 목·금·토·일 10:30·11:00·13:30·14:00·15:00·16:00<br>월·화·수 13:30~16:00 (오후 하루 3건, 시간당 2팀)</li>
+            <li><b>면회 시간</b> — 최소 하루 전(내일 이후) 예약 필수 · <b>토·일</b> 10:00·11:00·13:00·14:00·15:00·16:00<br><b>월~금</b> 13:00·14:00·15:00·16:00 (목욕 일정으로 오전 면회 불가) · 시간당 4팀</li>
             <li><b>외출·외박</b> — 면회와 같은 시간대에 인원·건수 제한 없이 예약할 수 있습니다.</li>
             <li><b>변경·취소</b> — <b>내 예약</b> 탭에서 어르신 성함과 연락처로 조회한 뒤 변경하거나 취소할 수 있습니다.</li>
             <li><b>문의</b> — 요양원 사무실 031-352-1212</li>
@@ -876,12 +876,11 @@
   };
 
   var CONFIG = {
-    slots: ["10:30", "11:00", "13:30", "14:00", "15:00", "16:00"],
-    morning: ["10:30", "11:00"],
-    afternoon: ["13:30", "14:00", "15:00", "16:00"],
-    // 월(1)·화(2)·수(3): 오전 예약 불가, 오후 하루 3건까지
-    restrictedDays: [1, 2, 3],
-    dailyCap: 3,
+    slots: ["10:00", "11:00", "13:00", "14:00", "15:00", "16:00"],
+    morning: ["10:00", "11:00"],
+    afternoon: ["13:00", "14:00", "15:00", "16:00"],
+    // 월(1)~금(5): 목욕 일정으로 오전 예약 불가 → 오후 4개 시간대만 (토·일은 6개 전부)
+    restrictedDays: [1, 2, 3, 4, 5],
     windowDays: 60,
     defaultPassword: "1111"
   };
@@ -929,15 +928,15 @@
     try { var v = JSON.parse(s); return v == null ? fallback : v; } catch (e) { return fallback; }
   }
   function loadSettings() {
-    var base = { webAppUrl: "https://script.google.com/macros/s/AKfycbxFBjrESB9iyW4fi5KT6m6opnCxqIrReyJNGeoAEwni2b3yCRUfqlTRK--m4-bNzZcX_A/exec", slotCapacity: 2, adminPassword: CONFIG.defaultPassword, lastSync: "" };
+    var base = { webAppUrl: "https://script.google.com/macros/s/AKfycbxFBjrESB9iyW4fi5KT6m6opnCxqIrReyJNGeoAEwni2b3yCRUfqlTRK--m4-bNzZcX_A/exec", slotCapacity: 4, adminPassword: CONFIG.defaultPassword, lastSync: "" };
     var s = {};
     try { s = safeJSON(localStorage.getItem(SET_KEY), {}) || {}; } catch (e) { s = {}; }
     for (var k in base) { if (s[k] === undefined) s[k] = base[k]; }
-    if (!(Number(s.slotCapacity) >= 1)) s.slotCapacity = 2;
+    if (!(Number(s.slotCapacity) >= 1)) s.slotCapacity = 4;
     return s;
   }
   function saveSettings() {
-    settings.slotCapacity = Math.max(1, Math.min(10, Number(settings.slotCapacity) || 2));
+    settings.slotCapacity = Math.max(1, Math.min(10, Number(settings.slotCapacity) || 4));
     try { localStorage.setItem(SET_KEY, JSON.stringify(settings)); } catch (e) {}
   }
   function loadBookings() {
@@ -1033,7 +1032,7 @@
       return b.date === dateStr && b.type === "visit" && (!exceptId || b.id !== exceptId);
     }).length;
   }
-  // 면회만 6개 타임·시간당 정원·하루 3건 제한을 받고,
+  // 면회만 시간대·시간당 정원(4팀) 제한을 받고,
   // 외출·외박·병원관련예약은 건수 제한 없이 접수합니다.
   function canBook(dateStr, time, type, exceptId) {
     if (!dateStr || !time) return { ok: false, reason: "날짜와 시간을 선택해 주세요." };
@@ -1047,12 +1046,9 @@
     if (CONFIG.slots.indexOf(time) === -1) return { ok: false, reason: "예약 가능한 시간이 아닙니다." };
     if (isPastSlot(dateStr, time)) return { ok: false, reason: "지난 시간입니다." };
     if (isRestrictedDay(dateStr) && CONFIG.morning.indexOf(time) !== -1) {
-      return { ok: false, reason: "월·화·수요일 오전은 예약할 수 없습니다." };
+      return { ok: false, reason: "월~금요일 오전은 목욕 일정으로 예약할 수 없습니다." };
     }
     if (type !== "visit") return { ok: true };   // 외출·외박은 인원·건수 제한 없음
-    if (isRestrictedDay(dateStr) && dayCount(dateStr, exceptId) >= CONFIG.dailyCap) {
-      return { ok: false, reason: "해당 날짜는 오후 " + CONFIG.dailyCap + "건이 모두 찼습니다." };
-    }
     if (slotCount(dateStr, time, exceptId) >= settings.slotCapacity) {
       return { ok: false, reason: "해당 시간은 정원이 찼습니다." };
     }
@@ -1066,10 +1062,13 @@
     }
     return false;
   }
+  // 그날 남은 면회 자리(팀) — 평일은 오후 4개 시간대, 주말은 6개 시간대 합계
   function quotaText(dateStr) {
-    if (!isRestrictedDay(dateStr)) return null;
-    var used = dayCount(dateStr);
-    return { used: used, cap: CONFIG.dailyCap, left: Math.max(0, CONFIG.dailyCap - used) };
+    var slots = isRestrictedDay(dateStr) ? CONFIG.afternoon : CONFIG.slots;
+    var cap = slots.length * settings.slotCapacity;
+    var left = 0;
+    slots.forEach(function (t) { left += Math.max(0, settings.slotCapacity - slotCount(dateStr, t)); });
+    return { used: Math.max(0, cap - left), cap: cap, left: left };
   }
 
   /* =====================================================================
@@ -1320,11 +1319,8 @@
      ===================================================================== */
   /* 그날 면회 자리가 모두 찬 날인지 (달력 '마감' 표시용) */
   function dayFullForVisit(ds) {
-    if (isRestrictedDay(ds)) {
-      if (dayCount(ds) >= CONFIG.dailyCap) return true;
-      return CONFIG.afternoon.every(function (t) { return slotCount(ds, t) >= settings.slotCapacity; });
-    }
-    return CONFIG.slots.every(function (t) { return slotCount(ds, t) >= settings.slotCapacity; });
+    var slots = isRestrictedDay(ds) ? CONFIG.afternoon : CONFIG.slots;
+    return slots.every(function (t) { return slotCount(ds, t) >= settings.slotCapacity; });
   }
 
   function renderCalendar() {
@@ -1357,15 +1353,15 @@
         if (state.type === "visit" && dayFullForVisit(ds)) { cls.push("full"); label = "마감"; }
       } else {
         cls.push("avail");
-        if (state.type === "visit" && isRestrictedDay(ds)) {
+        if (state.type === "visit") {
           var q = quotaText(ds);
-          label = q.left + "/" + q.cap;
+          label = q.left > 0 ? q.left + "/" + q.cap : "마감";
         }
       }
       if (state.date === ds) cls.push("sel");
       var statusAria = (label === "마감") ? " 예약 마감" : (disabled ? " 예약 불가" : " 예약 가능");
       var aria = (m + 1) + "월 " + d + "일 " + DOW[dow] + "요일" + statusAria +
-        (label && label !== "마감" ? " 오후 잔여 " + quotaText(ds).left + "건" : "");
+        (label && label !== "마감" ? " 면회 잔여 " + quotaText(ds).left + "팀" : "");
       cells.push('<button type="button" class="' + cls.join(" ") + '" role="gridcell" data-date="' + ds + '"' +
         (disabled ? " disabled" : "") + ' aria-label="' + esc(aria) + '"' + (state.date === ds ? ' aria-current="date"' : "") + '>' +
         '<span class="d">' + d + "</span>" + (label ? '<span class="tag">' + label + "</span>" : "") + "</button>");
@@ -1428,20 +1424,20 @@
     var restricted = isRestrictedDay(state.date);
     var q = quotaText(state.date);
 
-    // 오후 잔여 안내 (면회만 건수 제한)
+    // 잔여 안내 (면회만 시간당 정원 제한)
     var qBox = $("#quotaBox");
     if (state.type !== "visit") {
       qBox.innerHTML = '<div class="quota"><div><div class="q-t">' +
-        (restricted ? "월·화·수요일은 오후 시간대만 예약됩니다" : "목·금·토·일은 6개 시간대 모두 예약할 수 있습니다") +
+        (restricted ? "월~금은 목욕 일정으로 오전 면회가 제한됩니다" : "토·일은 6개 시간대 모두 예약할 수 있습니다") +
         '</div><div class="q-n">' + TYPES[state.type].label + '은 인원·건수 제한 없이 접수됩니다</div></div></div>';
     } else if (restricted) {
       var closed = q.left === 0;
       qBox.innerHTML = '<div class="quota' + (closed ? " closed" : "") + '">' +
-        '<div><div class="q-t">월·화·수요일은 오후 시간대만 예약됩니다</div>' +
-        '<div class="q-n">' + (closed ? "오늘은 오후 예약이 모두 마감되었습니다" :
-          "오후 잔여 <b>" + q.left + "/" + q.cap + "건</b>") + "</div></div></div>";
+        '<div><div class="q-t">월~금은 목욕 일정으로 오전 면회가 제한됩니다 (오후 13:00~16:00)</div>' +
+        '<div class="q-n">' + (closed ? "해당 날짜는 오후 면회가 모두 마감되었습니다" :
+          "오후 잔여 <b>" + q.left + "/" + q.cap + "팀</b>") + "</div></div></div>";
     } else {
-      qBox.innerHTML = '<div class="quota"><div><div class="q-t">목·금·토·일은 6개 시간대 모두 예약할 수 있습니다</div>' +
+      qBox.innerHTML = '<div class="quota"><div><div class="q-t">토·일은 6개 시간대 모두 예약할 수 있습니다</div>' +
         '<div class="q-n">면회 시간당 정원 <b>' + settings.slotCapacity + "팀</b></div></div></div>";
     }
 
@@ -1964,7 +1960,7 @@
       if (!disabled) enabledCount++;
       var label;
       if (disabled) {
-        if (reason.indexOf("월·화·수") !== -1) label = "오전 불가";
+        if (reason.indexOf("월~금") !== -1) label = "오전 불가";
         else if (reason.indexOf("정원") !== -1 || reason.indexOf("모두 찼") !== -1) label = "마감";
         else if (reason.indexOf("지난") !== -1) label = "지난 시간";
         else if (reason.indexOf("최소 하루 전") !== -1) label = "내일부터";
@@ -2448,7 +2444,7 @@
     ];
     var added = 0;
     demos.forEach(function (d) {
-      var time = d.type === "hospital" ? "10:30" : pick(d.date, d.type);
+      var time = d.type === "hospital" ? "10:00" : pick(d.date, d.type);
       if (!time) return;
       bookings.push(normalize({
         id: makeId(), type: d.type, date: d.date, time: time,
