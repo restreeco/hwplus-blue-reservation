@@ -1,0 +1,2859 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+   © 2026 김종문 (Restree). All rights reserved.
+
+   본 시스템의 저작권은 제작자 김종문에게 있으며, 허가 없는 무단 사용·복제·
+   재배포 및 불법 유출 시 관련 법령에 따라 법적 책임을 물을 수 있습니다.
+
+   이 주석과 화면 하단의 저작권 표시를 임의로 삭제·변경하는 행위는
+   저작권 침해에 해당할 수 있습니다.
+  ============================================================================
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
+<title>화성플러스요양원 예약 — 면회·외출·외박</title>
+<meta name="description" content="화성플러스요양원 면회·외출·외박 예약 신청 앱">
+<meta name="theme-color" content="#EEF1FC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="화성플러스 면회예약">
+<link id="manifestLink" rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<style>
+  :root{
+    /* 화성플러스요양원 브랜드 컬러 — 간판 남색(#1B2A8B) + '플러스' 노랑 어센트 */
+    --brand:#1B2A8B;
+    --brand-deep:#142073;
+    --brand-soft:#AEBAE8;
+    --brand-tint:#EEF1FC;
+    --brand-mist:#E2E8F9;
+    --navy:#141A45;
+    --navy-deep:#0E1233;
+    --navy-soft:#39406B;
+    --accent:#F0B400;
+    --accent-deep:#C08F00;
+    --accent-rich:#C79200;
+    --accent-soft:#F6E1A3;
+    --accent-wash:#FFF8E3;
+    --ivory:#FDFDFF;
+    --ivory-2:#F4F6FD;
+    --ink:#141A45;
+    --ink-soft:#39406B80;
+    --muted:#59607F;
+    --line:#E4E8F4;
+    --line-strong:#CDD4EA;
+    --sub:#6D7AB8;
+    --sub-deep:#414D96;
+    --sub-bg:#EDF0FA;
+    --ok:#1E5FA8;
+    --ok-bg:#E6EFFA;
+    --ok-line:#9CBCE4;
+    --warn:#8a5a0e;
+    --warn-bg:#fdf3dd;
+    --warn-line:#e0bd74;
+    --danger:#a1261f;
+    --danger-bg:#fdecea;
+    --danger-line:#e0a49b;
+    --radius:18px;
+    --shadow:0 10px 30px rgba(20,30,80,.10);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{height:100%}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{
+    margin:0;
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 12% 6%, #ffffff 0%, rgba(255,255,255,0) 46%),
+      radial-gradient(circle at 88% 94%, #E7EBFA 0%, rgba(231,235,250,0) 48%),
+      radial-gradient(circle at 76% 12%, #FFF6DC 0%, rgba(255,246,220,0) 38%),
+      linear-gradient(160deg,#FCFDFF 0%,#F5F7FD 55%,#FBFCFE 100%);
+    -webkit-font-smoothing:antialiased;
+    font-size:17px;
+    line-height:1.62;
+    word-break:keep-all;
+    overflow-wrap:break-word;
+  }
+  button{font-family:inherit;cursor:pointer}
+  input,select,textarea{font-family:inherit}
+  :focus-visible{outline:3px solid #1B2A8B;outline-offset:2px}
+
+  /* ---------- stage / phone frame ---------- */
+  .stage{min-height:100%;display:flex;align-items:center;justify-content:center;padding:26px 16px}
+  .phone{
+    position:relative;width:460px;max-width:100%;
+    height:min(900px, calc(100vh - 60px));
+    background:var(--ivory);
+    border-radius:34px;
+    border:1px solid #DDE2F1;
+    box-shadow:0 30px 70px rgba(20,30,80,.18), 0 0 0 8px #FFFFFF, 0 0 0 10px #DDE3F2;
+    display:flex;flex-direction:column;overflow:hidden;
+  }
+
+  /* ---------- header ---------- */
+  .app-header{
+    flex:0 0 auto;position:relative;
+    background:linear-gradient(132deg,#ffffff 0%,#FBFCFE 38%,#F2F5FD 72%,#E6EBF9 100%);
+    color:var(--navy);padding:13px 15px 12px;
+    display:flex;align-items:center;gap:10px;
+    border-bottom:3px solid var(--brand);
+    box-shadow:0 4px 14px rgba(27,42,139,.10);
+  }
+  .brand-mark{
+    width:46px;height:46px;flex:0 0 auto;border-radius:50%;
+    background:#ffffff;
+    border:1.5px solid var(--brand-soft);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 3px 10px rgba(27,42,139,.16), inset 0 0 0 3px rgba(255,255,255,.92);
+  }
+  .brand-mark svg{width:33px;height:33px;display:block}
+  .brand-text{min-width:0;flex:1}
+  /* 시설 풀네임(11자)이 320~430px에서도 한 줄로 유지되도록 폰트 크기를 화면 폭에 맞춰 조정 */
+  .brand-text h1{margin:0;font-size:clamp(16px,4.8vw,19.5px);letter-spacing:-.5px;font-weight:800;line-height:1.18;color:var(--brand);white-space:nowrap}
+  .brand-text h1 small{display:block;font-size:clamp(5.8px,1.65vw,7px);font-weight:700;color:var(--brand);letter-spacing:.1px;margin:0 0 2px;line-height:1.1;white-space:nowrap}
+  .brand-text p{margin:3px 0 0;font-size:13px;color:#565E7C;letter-spacing:-.1px;font-weight:700;line-height:1.45}
+  .usage-tag{display:inline-block;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;vertical-align:1px}
+  .usage-tag.internal{background:#e8eefc;color:#2c4a8a;border:1px solid #c3d2f0}
+  .usage-tag.sale{background:#FFF6DA;color:#8A6200;border:1px solid #EFDC9F}
+  .call-btn{
+    flex:0 0 auto;background:#fff;border:1.5px solid var(--brand-soft);
+    color:var(--brand-deep);border-radius:12px;padding:7px 10px;font-size:14px;font-weight:800;text-decoration:none;
+    display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15;
+    box-shadow:0 2px 6px rgba(27,42,139,.10);
+  }
+  .call-btn span{font-variant-numeric:tabular-nums;font-size:12.5px;font-weight:700;color:#68708F}
+  .call-btn.is-disabled{opacity:.42;filter:grayscale(1);cursor:not-allowed}
+
+  /* ---------- scroll area ---------- */
+  .app-body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:15px 14px 26px}
+  .view{animation:fade .22s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ---------- notice ---------- */
+  .notice{
+    background:var(--brand-tint);border:1.5px solid var(--brand-soft);color:#2A3576;
+    border-radius:14px;padding:12px 13px;font-size:15px;line-height:1.62;margin:0 0 14px;
+    display:flex;gap:9px;align-items:flex-start;
+  }
+  .notice b{color:var(--brand-deep);font-weight:800}
+  .notice .ico{font-size:17px;line-height:1.4}
+
+  /* ---------- stepper ---------- */
+  .stepper{display:flex;gap:6px;margin:0 0 14px;padding:0;list-style:none}
+  .stepper li{
+    flex:1;text-align:center;font-size:13.5px;font-weight:800;color:#5C6484;
+    background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:8px 3px;
+    transition:.18s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .stepper li.done{background:var(--brand-tint);border-color:var(--brand-soft);color:var(--brand-deep)}
+  .stepper li.active{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 4px 10px rgba(27,42,139,.22)}
+
+  /* ---------- card ---------- */
+  .card{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px 14px;margin:0 0 14px;box-shadow:var(--shadow);scroll-margin-top:10px;
+  }
+  .card-title{
+    display:flex;align-items:center;gap:8px;margin:0 0 13px;font-size:19px;font-weight:800;letter-spacing:-.4px;line-height:1.34;
+  }
+  .card-title .num{
+    width:27px;height:27px;border-radius:9px;background:var(--brand);color:#fff;font-size:15px;
+    display:flex;align-items:center;justify-content:center;flex:0 0 auto;font-weight:800;
+  }
+  .card-title .sub{margin-left:auto;font-size:13.5px;font-weight:700;color:var(--muted)}
+
+  /* ---------- type grid ---------- */
+  .type-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .type-btn{
+    background:#FDFDFF;border:2px solid var(--line);border-radius:15px;padding:13px 12px;
+    text-align:left;display:flex;gap:11px;align-items:center;transition:.16s;min-height:84px;
+  }
+  .type-btn:hover{border-color:var(--brand);background:var(--brand-tint)}
+  .type-btn.on{border-color:var(--brand);background:linear-gradient(160deg,#F7F9FF,#E6EBF9);box-shadow:0 0 0 3px rgba(27,42,139,.16)}
+  .type-ico{
+    width:42px;height:42px;border-radius:12px;background:var(--brand-tint);color:var(--brand);
+    display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+  }
+  .type-btn.on .type-ico{background:linear-gradient(160deg,#36429A,var(--brand-deep));color:#fff}
+  .type-ico svg{width:23px;height:23px}
+  .type-name{font-size:18px;font-weight:800;letter-spacing:-.4px;display:block;color:var(--ink);line-height:1.25}
+  .type-desc{font-size:13.5px;color:#59607F;display:block;margin-top:3px;letter-spacing:-.2px;line-height:1.4}
+
+  /* ---------- calendar ---------- */
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+  .cal-title{font-size:18px;font-weight:800;letter-spacing:-.3px}
+  .cal-nav{display:flex;gap:6px}
+  .cal-nav button{
+    width:38px;height:38px;border-radius:11px;border:1.5px solid var(--line-strong);background:#fff;
+    font-size:18px;color:var(--brand-deep);display:flex;align-items:center;justify-content:center;font-weight:800;
+  }
+  .cal-nav button:disabled{opacity:.35;cursor:default}
+  .cal-dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:5px}
+  .cal-dow span{text-align:center;font-size:13.5px;font-weight:800;color:var(--muted);padding:3px 0}
+  .cal-dow span:first-child{color:#a33122}
+  .cal-dow span:last-child{color:#2d5c86}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+  .cal-cell{
+    position:relative;aspect-ratio:1/1.1;min-height:48px;min-width:0;border-radius:11px;border:1.5px solid transparent;
+    background:#FBFCFE;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-size:17px;font-weight:800;padding:2px 1px;line-height:1.05;transition:.14s;overflow:hidden;
+  }
+  .cal-cell .d{font-variant-numeric:tabular-nums}
+  .cal-cell .tag{font-size:10px;font-weight:800;margin-top:2px;letter-spacing:-.4px;white-space:nowrap;line-height:1.15}
+  .cal-note{display:block;margin-top:7px;font-size:12.5px;color:#565E7C;font-weight:700;line-height:1.5}
+  .cal-cell.empty{background:transparent;pointer-events:none}
+  /* 예약 불가 — 회색 + 사선 결 */
+  .cal-cell:disabled{
+    color:#8A90A8;background:#EDF0F7;cursor:default;
+    background-image:repeating-linear-gradient(135deg,rgba(120,128,150,.07) 0 6px,transparent 6px 12px);
+  }
+  /* 예약 가능 — 흰 바탕 + 초록 테두리 */
+  .cal-cell.avail{background:#fff;border-color:#9CBCE4;box-shadow:inset 0 0 0 1px rgba(156,188,228,.25)}
+  .cal-cell.avail:hover:not(.sel){background:#F0F5FE;border-color:var(--brand)}
+  .cal-cell.avail .tag{color:var(--ok)}
+  /* 마감 — 붉은 바탕 */
+  .cal-cell.full{background:#fdeeeb;border-color:var(--danger-line);color:#8a241c}
+  .cal-cell.full .tag{color:var(--danger);font-weight:900}
+  .cal-cell.sun .d{color:#a33122}
+  .cal-cell.sat .d{color:#2d5c86}
+  .cal-cell:disabled .d{color:#8a8f80}
+  .cal-cell.today{box-shadow:inset 0 0 0 2px var(--brand)}
+  .cal-cell.today .d::after{content:"";display:block;width:5px;height:5px;border-radius:50%;background:var(--brand);margin:1px auto 0}
+  .cal-cell.sel{background:var(--brand);border-color:var(--brand-deep);color:#fff;box-shadow:0 6px 14px rgba(27,42,139,.30)}
+  .cal-cell.sel .d, .cal-cell.sel .tag{color:#fff}
+  .cal-cell.sel .d::after{background:#DFE5F6}
+  .cal-cell.sel.sun .d, .cal-cell.sel.sat .d{color:#fff}
+  .cal-cell.full .d{color:#8a241c}
+  .cal-cell.empty{border:none;background:transparent;box-shadow:none;padding:0}
+  .cal-legend{display:flex;gap:8px 12px;flex-wrap:wrap;margin-top:11px;font-size:13px;color:#4A5170;font-weight:700}
+  .cal-legend span{display:inline-flex;align-items:center}
+  .cal-legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px;border:1.5px solid transparent}
+
+  /* ---------- slots ---------- */
+  .quota{
+    display:flex;align-items:center;gap:8px;background:var(--brand-tint);border:1.5px solid var(--brand-soft);
+    border-radius:12px;padding:11px 13px;margin:0 0 12px;font-size:14.5px;color:var(--brand-deep);font-weight:700;
+  }
+  .quota b{color:var(--brand-deep);font-size:17px;font-variant-numeric:tabular-nums}
+  .quota .q-t{font-size:13.5px;font-weight:700;color:#333C6E;line-height:1.45}
+  .quota .q-n{font-size:15.5px;font-weight:800;color:var(--brand-deep);margin-top:3px;line-height:1.45}
+  .quota.closed{background:var(--danger-bg);border-color:var(--danger-line);color:#8a241c}
+  .quota.closed .q-t,.quota.closed .q-n{color:#8a241c}
+  .slot-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .slot{
+    border:2px solid var(--line-strong);background:#fff;border-radius:14px;padding:11px 7px 10px;text-align:center;transition:.15s;
+    min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  }
+  .slot .t{font-size:23px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.3px;color:var(--ink);line-height:1.15}
+  .slot .s{font-size:13.5px;font-weight:800;margin-top:3px;line-height:1.3;display:inline-flex;align-items:center;gap:5px}
+  .slot .s::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:0 0 auto}
+  /* 예약 가능 — 초록 */
+  .slot.avail{border-color:var(--ok-line);background:#F4F8FE}
+  .slot.avail .t{color:#16306B}
+  .slot.avail .s{color:var(--ok)}
+  /* 일부 예약(잔여) — 주황 */
+  .slot.busy{border-color:var(--warn-line);background:#fffaf0}
+  .slot.busy .s{color:var(--warn)}
+  /* 마감 — 빨강 */
+  .slot.full{border-color:var(--danger-line);background:#fdeeeb;cursor:not-allowed}
+  .slot.full .t{color:#8a241c;text-decoration:line-through;text-decoration-thickness:2px}
+  .slot.full .s{color:var(--danger)}
+  /* 예약 불가(요일·지난 시간) — 회색 */
+  .slot.closed{border-color:#CBD1E6;background:#EDF0F7;cursor:not-allowed}
+  .slot.closed .t{color:#7C839C}
+  .slot.closed .s{color:#5A6280}
+  .slot:hover:not(:disabled):not(.on):not(.busy){border-color:var(--brand);background:var(--brand-tint)}
+  .slot.on{background:linear-gradient(160deg,#36429A,var(--brand-deep));border-color:var(--brand-deep);color:#fff;box-shadow:0 6px 14px rgba(27,42,139,.26)}
+  .slot.on .t{color:#fff;text-decoration:none}
+  .slot.on .s{color:#E9EDFA}
+  .slot-legend{display:flex;gap:8px 12px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:#4A5170;font-weight:700}
+  .slot-legend span{display:inline-flex;align-items:center}
+  .slot-legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px;border:1.5px solid transparent}
+
+  /* ---------- fields ---------- */
+  .field{margin:0 0 16px}
+  .field:last-child{margin-bottom:0}
+  .field label{display:block;font-size:16px;font-weight:800;margin:0 0 7px;color:#1B2350;letter-spacing:-.3px;line-height:1.4}
+  .req{font-size:12px;font-weight:800;color:#2A2000;background:linear-gradient(160deg,#E8C25E,var(--accent));border-radius:6px;padding:2px 7px;margin-left:5px;vertical-align:1px}
+  .opt{font-size:13.5px;font-weight:700;color:var(--muted);margin-left:5px}
+  .field input,.field select,.field textarea{
+    width:100%;border:2px solid var(--line-strong);background:#fff;border-radius:13px;
+    padding:13px 13px;font-size:18px;color:var(--ink);transition:.15s;min-height:54px;
+  }
+  .field textarea{min-height:86px;resize:vertical;line-height:1.55}
+  .field input::placeholder,.field textarea::placeholder{color:#8C92A8;font-size:16.5px}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(27,42,139,.16)}
+  .field.invalid input,.field.invalid select,.field.invalid textarea{border-color:var(--danger);background:#fffaf7}
+  .field .err{display:none;color:var(--danger);font-size:14px;font-weight:700;margin-top:6px}
+  .field.invalid .err{display:block}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
+  .field-row .field{margin-bottom:0}
+  .chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+  .chip{
+    border:1.5px solid var(--line-strong);background:#fff;border-radius:999px;padding:9px 14px;
+    font-size:15px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;min-height:44px;
+  }
+  .chip:hover{border-color:var(--brand);background:var(--brand-tint)}
+  .chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+  /* ---------- summary bar ---------- */
+  .picked{
+    display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#495498,var(--brand-deep));color:#fff;border-radius:13px;
+    padding:12px 13px;margin:0 0 15px;font-size:15px;font-weight:800;letter-spacing:-.2px;flex-wrap:wrap;
+  }
+  .picked .badge-type{background:linear-gradient(160deg,#EAC764,var(--accent));color:#2A2000;border-radius:7px;padding:3px 9px;font-size:13px;font-weight:800}
+  .picked .when{margin-left:auto;font-variant-numeric:tabular-nums;color:#F0F3FC;font-size:15px;font-weight:800}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    border:none;border-radius:15px;font-size:18.5px;font-weight:800;letter-spacing:-.2px;
+    padding:15px 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.16s;
+  }
+  .btn-primary{
+    width:100%;background:linear-gradient(160deg,#48539B 0%,var(--brand) 52%,var(--brand-deep) 100%);color:#fff;
+    box-shadow:0 10px 22px rgba(27,42,139,.28), inset 0 1px 0 rgba(255,255,255,.18);min-height:60px;
+    text-shadow:0 1px 1px rgba(0,0,0,.12);
+  }
+  .btn-primary:hover{filter:brightness(1.05)}
+  .btn-primary:disabled{opacity:.6;cursor:default;box-shadow:none}
+  .btn-gold{background:linear-gradient(160deg,#EDCD70,var(--accent));color:#2A2000;box-shadow:0 6px 16px rgba(192,143,0,.22)}
+  .btn-soft{background:var(--ivory-2);color:var(--navy);border:1.5px solid var(--line-strong)}
+  .btn-line{background:#fff;color:var(--navy);border:2px solid var(--line-strong)}
+  .btn-sm{font-size:15px;padding:10px 13px;border-radius:11px;min-height:46px;font-weight:800}
+  .btn-danger{background:#fff;color:#8a241c;border:2px solid var(--danger-line)}
+  .btn-block{width:100%}
+
+  /* ---------- tabbar ---------- */
+  .tabbar{
+    flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);
+    background:#fff;border-top:1px solid var(--line);
+    padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+    box-shadow:0 -6px 18px rgba(20,30,80,.06);
+  }
+  .tab{
+    border:none;background:none;border-radius:12px;padding:8px 2px 7px;
+    display:flex;flex-direction:column;align-items:center;gap:4px;color:#5A6280;font-size:13.5px;font-weight:800;
+  }
+  .tab svg{width:26px;height:26px}
+  .tab.on{color:var(--brand-deep);background:var(--brand-tint);box-shadow:inset 0 0 0 1.5px var(--brand-soft)}
+  .tab.on svg{color:var(--brand)}
+
+  /* ---------- misc ---------- */
+  .hint{font-size:14.5px;color:#565E7C;line-height:1.62;margin:-4px 0 12px}
+  .section-head{display:flex;align-items:center;gap:8px;margin:4px 0 11px}
+  .section-head h2{margin:0;font-size:19px;font-weight:800;letter-spacing:-.3px}
+  .section-head .count{margin-left:auto;font-size:14px;color:var(--muted);font-weight:800}
+  .muted{color:var(--muted)}
+  .tiny{font-size:13px}
+
+  /* booking list cards */
+  .bk{
+    background:#fff;border:1px solid var(--line);border-left:6px solid var(--brand);
+    border-radius:14px;padding:14px 13px 13px;margin:0 0 11px;box-shadow:0 4px 14px rgba(20,30,80,.06);
+  }
+  .bk.pending{border-left-color:var(--accent-deep);background:#FFFDF3}
+  .bk.confirmed{border-left-color:var(--ok);background:#F7FAFE}
+  .bk.canceled{border:1px solid #f6c8c0;border-left:6px solid #c62828;background:#fef2f2;opacity:1;box-shadow:0 4px 14px rgba(198,40,40,.08)}
+  /* 취소된 예약 — 빨간 취소선(삭선) */
+  .bk.canceled .bk-name,.bk.canceled .bk-when,.bk.canceled .bk-meta{text-decoration:line-through;text-decoration-color:#c62828;text-decoration-thickness:2px;color:#b3241c}
+  .bk.canceled .bk-meta .tiny{display:inline-block;text-decoration:none;color:#a15858}
+  .bk-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .badge{border-radius:8px;padding:4px 9px;font-size:13px;font-weight:800;letter-spacing:-.2px;line-height:1.3;border:1px solid transparent}
+  .badge.type{background:var(--brand-tint);color:var(--brand-deep);border-color:#CCD5EC}
+  .badge.st{background:#F1F3FA;color:#2E355C;border-color:#DDE2F0}
+  .badge.st.pending{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-line)}
+  .badge.st.confirmed{background:var(--ok-bg);color:#1B4E8B;border-color:var(--ok-line)}
+  .badge.st.canceled{background:#c62828;color:#fff;border-color:#a81f1f}
+  .bk-when{margin-left:auto;font-size:14.5px;font-weight:800;color:var(--brand-deep);font-variant-numeric:tabular-nums}
+  .bk-name{font-size:18.5px;font-weight:800;margin:8px 0 3px;letter-spacing:-.3px;line-height:1.35}
+  .bk-meta{font-size:14.5px;color:#4A5170;line-height:1.6}
+  .bk-actions{display:flex;gap:7px;margin-top:11px;justify-content:flex-end}
+  .empty{
+    text-align:center;padding:32px 14px;border:2px dashed var(--line-strong);border-radius:16px;
+    color:#4A5170;font-size:15.5px;background:#FFFDF4;line-height:1.6;
+  }
+  .empty .big{font-size:34px;display:block;margin-bottom:9px;opacity:.55}
+
+  /* admin */
+  .admin-gate{padding:6px 2px 4px}
+  .lock-ico{width:64px;height:64px;border-radius:20px;background:linear-gradient(160deg,#4A5599,var(--brand-deep));color:#E8ECFA;display:flex;align-items:center;justify-content:center;margin:6px auto 14px;box-shadow:0 8px 18px rgba(32,34,60,.20)}
+  .lock-ico svg{width:32px;height:32px}
+  .pw-box{display:flex;gap:8px;margin-top:10px}
+  .pw-box input{
+    flex:1;border:2px solid var(--line-strong);border-radius:12px;padding:13px;font-size:22px;
+    letter-spacing:6px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums;
+  }
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:14px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px 3px;text-align:center}
+  .stat b{display:block;font-size:23px;font-weight:800;color:var(--brand-deep);font-variant-numeric:tabular-nums;line-height:1.2}
+  .stat span{font-size:12.5px;color:#565E7C;font-weight:800}
+  .filter-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px}
+  .filter-row.single{grid-template-columns:1fr}
+  .flt{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .flt>span{font-size:12.5px;font-weight:800;color:#4E4A3E;letter-spacing:-.1px}
+  .filter-row select,.filter-row input{
+    width:100%;border:2px solid var(--line-strong);border-radius:11px;padding:10px;font-size:16px;background:#fff;min-height:48px;
+  }
+  .filter-actions{display:flex;gap:8px}
+  .filter-actions .btn{flex:1;min-height:48px}
+  .adm-row{border:1px solid var(--line);border-left:6px solid #B7C0DE;border-radius:13px;padding:12px 12px;margin-bottom:10px;background:#fff}
+  .adm-row.pending{border-left-color:var(--accent-deep)}
+  .adm-row.confirmed{border-left-color:var(--ok)}
+  .adm-row.canceled{border:1px solid #f6c8c0;border-left:6px solid #c62828;background:#fef2f2;opacity:1}
+  .adm-row.canceled .adm-time,.adm-row.canceled .adm-line{text-decoration:line-through;text-decoration-color:#c62828;text-decoration-thickness:2px;color:#b3241c}
+  .adm-row.canceled .adm-line b{color:#b3241c}
+  .adm-row.canceled .adm-line a{color:#b3241c}
+  .adm-row.canceled .adm-line.tiny{display:inline-block;text-decoration:none;color:#a15858}
+  .adm-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .adm-time{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--brand-deep)}
+  .adm-date{font-size:13px;color:#565E7C;font-weight:800}
+  .adm-line{font-size:14.5px;color:#2C3459;margin-top:6px;line-height:1.55}
+  .adm-line b{color:#12173C}
+  .adm-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .sync-box{background:var(--ivory-2);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .sync-box .row{display:flex;align-items:center;gap:7px;margin-bottom:8px}
+  .sync-box input{width:100%;border:2px solid var(--line-strong);border-radius:10px;padding:10px;font-size:15px;background:#fff}
+  .sync-state{font-size:13.5px;font-weight:800;color:#565E7C;margin-top:7px;display:flex;gap:6px;align-items:center}
+  .dot{width:9px;height:9px;border-radius:50%;background:#B9B3A0;flex:0 0 auto}
+  .dot.ok{background:var(--ok)}
+  .dot.err{background:var(--danger)}
+  .dot.busy{background:var(--accent-deep)}
+
+  /* overlay / modal */
+  .overlay{
+    position:fixed;inset:0;background:rgba(30,30,50,.55);backdrop-filter:blur(3px);
+    display:flex;align-items:center;justify-content:center;padding:20px;z-index:80;
+    animation:fade .16s ease;
+  }
+  .sheet{
+    background:var(--ivory);border-radius:22px;width:100%;max-width:400px;max-height:88vh;overflow-y:auto;
+    padding:22px 20px 18px;box-shadow:0 26px 60px rgba(0,0,0,.34);animation:pop .2s ease;
+  }
+  @keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+  .sheet h3{margin:0 0 6px;font-size:21px;font-weight:800;text-align:center;letter-spacing:-.4px;line-height:1.35}
+  .check{
+    width:58px;height:58px;border-radius:50%;background:var(--ok-bg);color:var(--ok);
+    display:flex;align-items:center;justify-content:center;margin:2px auto 12px;
+  }
+  .check svg{width:30px;height:30px}
+  .sheet .sum{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin:10px 0 14px;font-size:15.5px}
+  .sheet .sum div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed #E6EAF6}
+  .sheet .sum div:last-child{border-bottom:none}
+  .sheet .sum span{color:#565E7C;font-weight:700;font-size:14.5px}
+  .sheet .sum b{font-weight:800;color:var(--ink);text-align:right;font-size:15.5px}
+  .sheet .btns{display:flex;gap:8px}
+  .sheet .btns .btn{flex:1}
+  .sheet p.msg{text-align:center;font-size:15.5px;color:#2C3459;margin:0 0 16px;line-height:1.62}
+
+  /* ---------- 예약 변경 모달 ---------- */
+  .sheet .field{margin:0 0 11px}
+  .sheet .field label{font-size:13.5px;margin-bottom:5px}
+  .sheet .field input,.sheet .field select,.sheet .field textarea{
+    font-size:15.5px;padding:10px 11px;border-width:1.5px;border-radius:10px;background:#fff;
+  }
+  .sheet .field textarea{min-height:64px}
+  .sheet .field-row{gap:8px;margin:0 0 11px}
+  .sheet .tiny{font-size:12px;color:var(--muted);line-height:1.5}
+  .slot-pick{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+  .slot-pick button{
+    border:1.5px solid var(--line-strong);background:#fff;border-radius:10px;
+    padding:8px 6px;font-size:14.5px;font-weight:800;color:var(--ink);line-height:1.25;
+  }
+  .slot-pick button small{display:block;font-size:11.5px;font-weight:700;color:var(--muted)}
+  .slot-pick button.on{background:var(--brand);border-color:var(--brand-deep);color:#fff;box-shadow:0 4px 12px rgba(27,42,139,.22)}
+  .slot-pick button.on small{color:rgba(255,255,255,.88)}
+  .slot-pick button:disabled{background:#EDF0F7;border-color:#CBD1E6;color:#9AA0B8;cursor:default}
+  .slot-pick button:disabled small{color:#9AA0B8}
+
+  #toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:120;
+    background:#141A45;color:#F5F7FC;border-radius:12px;padding:13px 18px;font-size:15.5px;font-weight:800;
+    opacity:0;pointer-events:none;transition:.24s;max-width:88vw;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.3);
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  #toast.err{background:#8d3a2a}
+
+  .info-list{margin:0;padding-left:20px;font-size:15px;color:#2C3459;line-height:1.85}
+  .info-list li{margin-bottom:5px}
+  .info-list b{color:#12173C}
+  .facility-foot{text-align:center;font-size:13px;color:#6A655A;line-height:1.75;padding:6px 4px 0}
+  .facility-foot b{color:#4A463C}
+
+  /* ---------- 저작권 고지 (모든 화면 공통) ---------- */
+  .legal-foot{
+    flex:0 0 auto;background:#FAFBFF;border-top:1px solid var(--line);
+    padding:6px 12px 7px;text-align:center;color:#7D7A70;
+  }
+  .legal-foot .legal-copy{font-size:11px;font-weight:800;letter-spacing:.2px;color:#635F55;margin:0}
+  .legal-foot .legal-warn{font-size:10px;line-height:1.45;margin:2px 0 0;color:#7D7A70}
+
+  @media (max-width:560px){
+    .stage{padding:0}
+    .phone{width:100%;height:100dvh;border-radius:0;border:none;box-shadow:none}
+    .app-body{padding:14px 13px 22px}
+  }
+  /* 작은 화면(≤430px): 유형 카드·입력칸은 한 줄로 쌓아 글씨가 잘리지 않게 */
+  @media (max-width:430px){
+    .type-grid{grid-template-columns:1fr}
+    .type-btn{min-height:78px}
+    .field-row{grid-template-columns:1fr;gap:15px}
+    .brand-text h1{letter-spacing:-.6px}
+  }
+  @media (max-width:360px){
+    .slot .t{font-size:21px}
+    .cal-cell{min-height:46px;font-size:16px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+
+</style>
+</head>
+<body>
+<svg class="brand-sprite" xmlns:xlink="http://www.w3.org/1999/xlink" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;overflow:hidden">
+  <symbol id="hpMark" viewBox="0 0 192 192"><g transform="translate(96.0,96.0) rotate(0)"><path fill="#8AAF22" d="M 0,0 C 14.30,-17.20 27.50,-44.72 27.50,-61.92 C 27.50,-79.98 20.35,-86.00 12.65,-86.00 L -12.65,-86.00 C -20.35,-86.00 -27.50,-79.98 -27.50,-61.92 C -27.50,-44.72 -14.30,-17.20 0,0 Z"/></g><g transform="translate(96.0,96.0) rotate(90)"><path fill="#146EB4" d="M 0,0 C 14.30,-17.20 27.50,-44.72 27.50,-61.92 C 27.50,-79.98 20.35,-86.00 12.65,-86.00 L -12.65,-86.00 C -20.35,-86.00 -27.50,-79.98 -27.50,-61.92 C -27.50,-44.72 -14.30,-17.20 0,0 Z"/></g><g transform="translate(96.0,96.0) rotate(180)"><path fill="#C4C0BE" d="M 0,0 C 14.30,-17.20 27.50,-44.72 27.50,-61.92 C 27.50,-79.98 20.35,-86.00 12.65,-86.00 L -12.65,-86.00 C -20.35,-86.00 -27.50,-79.98 -27.50,-61.92 C -27.50,-44.72 -14.30,-17.20 0,0 Z"/></g><g transform="translate(96.0,96.0) rotate(270)"><path fill="#F7AF2D" d="M 0,0 C 14.30,-17.20 27.50,-44.72 27.50,-61.92 C 27.50,-79.98 20.35,-86.00 12.65,-86.00 L -12.65,-86.00 C -20.35,-86.00 -27.50,-79.98 -27.50,-61.92 C -27.50,-44.72 -14.30,-17.20 0,0 Z"/></g><circle cx="96.0" cy="96.0" r="28.0" fill="#F0501A"/></symbol>
+</svg>
+<div class="stage">
+  <div class="phone" id="appFrame">
+    <header class="app-header">
+      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 192 192"><use href="#hpMark" xlink:href="#hpMark"/></svg></div>
+      <div class="brand-text">
+        <h1><small>노인전문기관 · Hwaseong Plus Nursing Home</small>화성플러스요양원</h1>
+        <p>면회 · 외출 · 외박 예약 <span class="usage-tag internal">기관 전용</span></p>
+      </div>
+      <a class="call-btn" id="callBtn" href="tel:0313521212" aria-label="요양원 전화 문의 031-352-1212 (09:00~18:00)">
+        <span aria-hidden="true" style="font-size:15px">☎</span>
+        <span>문의</span>
+      </a>
+    </header>
+
+    <div class="app-body" id="appBody">
+
+      <!-- ============ 예약하기 ============ -->
+      <section class="view" id="view-book">
+        <div class="notice">
+          <span class="ico" aria-hidden="true">🕊</span>
+          <div><b>면회</b>는 최소 하루 전(내일 이후)부터 예약 가능하며, 목·금·토·일 6개 시간대·시간당 2팀, <b>월·화·수</b>는 오후 하루 3건까지 예약됩니다. <b>외출·외박</b>은 같은 시간대에 건수 제한 없이 예약됩니다.</div>
+        </div>
+
+        <ol class="stepper" id="stepper">
+          <li data-step="1" class="active">1 유형</li>
+          <li data-step="2">2 날짜·시간</li>
+          <li data-step="3">3 정보 입력</li>
+        </ol>
+
+        <!-- step 1 -->
+        <div class="card" id="stepType">
+          <h2 class="card-title"><span class="num">1</span>예약 유형을 선택해 주세요</h2>
+          <div class="type-grid" id="typeGrid">
+            <button class="type-btn" data-type="visit" type="button">
+              <span class="type-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 1 0-7.1 7.1L12 21l8.8-8.3a5 5 0 0 0 0-7.1z"/></svg></span>
+              <span><span class="type-name">면회</span><span class="type-desc">어르신 면회 신청</span></span>
+            </button>
+            <button class="type-btn" data-type="outing" type="button">
+              <span class="type-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 6-7 3 3"/><path d="M3 21h18"/><circle cx="18" cy="6" r="2.2"/></svg></span>
+              <span><span class="type-name">외출</span><span class="type-desc">외출 신청</span></span>
+            </button>
+            <button class="type-btn" data-type="overnight" type="button">
+              <span class="type-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a2 2 0 0 1 2-2h12a3 3 0 0 1 3 3v5"/><path d="M3 18h18"/><path d="M6 10V7a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v3"/><path d="M7 21v-3M17 21v-3"/></svg></span>
+              <span><span class="type-name">외박</span><span class="type-desc">숙박 외박 신청</span></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- step 2 : date -->
+        <div class="card" id="stepDate" hidden>
+          <h2 class="card-title"><span class="num">2</span>날짜를 선택해 주세요<span class="sub" id="dateTypeLabel"></span></h2>
+          <div class="cal-head">
+            <div class="cal-title" id="calTitle">2026년 11월</div>
+            <div class="cal-nav">
+              <button type="button" id="calPrev" aria-label="이전 달">‹</button>
+              <button type="button" id="calNext" aria-label="다음 달">›</button>
+            </div>
+          </div>
+          <div class="cal-dow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+          <div class="cal-grid" id="calGrid" role="grid" aria-label="예약 날짜 선택"></div>
+          <div class="cal-legend">
+            <span><i style="background:#fff;border-color:#9CBCE4"></i>예약 가능</span>
+            <span><i style="background:#EDF0F7;border-color:#CBD1E6"></i>예약 불가</span>
+            <span><i style="background:#fdeeeb;border-color:#e0a49b"></i>마감</span>
+            <span><i style="background:#1B2A8B;border-color:#142073"></i>선택</span>
+          </div>
+          <p class="cal-note">날짜 아래 숫자(예: 3/3)는 그날 오후 예약 가능 건수입니다.</p>
+        </div>
+
+        <!-- step 2 : time -->
+        <div class="card" id="stepTime" hidden>
+          <h2 class="card-title"><span class="num">2</span><span id="timeTitle">시간을 선택해 주세요</span></h2>
+          <div id="quotaBox"></div>
+          <div class="slot-grid" id="slotGrid"></div>
+          <div class="slot-legend" id="slotLegend" hidden>
+            <span><i style="background:#F4F8FE;border-color:#9CBCE4"></i>예약 가능</span>
+            <span><i style="background:#fffaf0;border-color:#e0bd74"></i>일부 예약(잔여)</span>
+            <span><i style="background:#fdeeeb;border-color:#e0a49b"></i>마감</span>
+            <span><i style="background:#EDF0F7;border-color:#CBD1E6"></i>예약 불가</span>
+          </div>
+
+          <div id="hospitalTimeBox" hidden>
+            <div class="field" style="margin-top:2px">
+              <label for="hospitalTime">방문 시간 <span class="req">필수</span></label>
+              <input type="time" id="hospitalTime" step="600" value="10:00">
+            </div>
+            <div class="chip-row" id="timeQuick">
+              <button type="button" class="chip" data-time="09:00">09:00</button>
+              <button type="button" class="chip" data-time="10:00">10:00</button>
+              <button type="button" class="chip" data-time="11:00">11:00</button>
+              <button type="button" class="chip" data-time="13:00">13:00</button>
+              <button type="button" class="chip" data-time="14:00">14:00</button>
+              <button type="button" class="chip" data-time="15:00">15:00</button>
+              <button type="button" class="chip" data-time="16:00">16:00</button>
+              <button type="button" class="chip" data-time="17:00">17:00</button>
+            </div>
+            <p class="hint" style="margin-top:10px">병원 진료 시간에 맞춰 직접 입력하실 수 있습니다. (예: 09:40)</p>
+          </div>
+        </div>
+
+        <!-- step 3 : form -->
+        <div class="card" id="stepForm" hidden>
+          <h2 class="card-title"><span class="num">3</span>예약 정보를 입력해 주세요</h2>
+          <div class="picked" id="pickedBar">
+            <span class="badge-type" id="pickedType">면회</span>
+            <span id="pickedName">날짜·시간</span>
+            <span class="when" id="pickedWhen"></span>
+          </div>
+
+          <form id="bookingForm" novalidate>
+            <div class="field" id="fElder">
+              <label for="elderName">어르신 성함 <span class="req">필수</span></label>
+              <input type="text" id="elderName" name="elderName" placeholder="예: 김순자" autocomplete="off" maxlength="20">
+              <div class="err">어르신 성함을 입력해 주세요.</div>
+            </div>
+
+            <div class="field-row">
+              <div class="field" id="fApplicant">
+                <label for="applicantName" id="lblApplicant">신청자 성함 <span class="req">필수</span></label>
+                <input type="text" id="applicantName" name="applicantName" placeholder="예: 김영희" autocomplete="off" maxlength="20">
+                <div class="err">성함을 입력해 주세요.</div>
+              </div>
+              <div class="field" id="fRelation">
+                <label for="relation">관계 <span class="req">필수</span></label>
+                <select id="relation" name="relation">
+                  <option value="">선택</option>
+                  <option>보호자(자녀)</option>
+                  <option>배우자</option>
+                  <option>형제·자매</option>
+                  <option>며느리·사위</option>
+                  <option>손자·손녀</option>
+                  <option>친척</option>
+                  <option>지인</option>
+                </select>
+                <div class="err">관계를 선택해 주세요.</div>
+              </div>
+            </div>
+
+            <div class="field" id="fPhone">
+              <label for="phone" id="lblPhone">연락처 <span class="req">필수</span></label>
+              <input type="tel" id="phone" name="phone" placeholder="010-0000-0000" inputmode="numeric" autocomplete="tel" maxlength="13">
+              <div class="err" id="phoneErr">연락처를 정확히 입력해 주세요. (예: 010-1234-5678)</div>
+            </div>
+
+            <div class="field" id="fReturnDate" hidden>
+              <label for="returnDate">복귀 예정일 <span class="req">필수</span></label>
+              <input type="date" id="returnDate" name="returnDate">
+              <div class="err">복귀 예정일을 선택해 주세요. (외출일 다음 날 이후)</div>
+            </div>
+
+            <div class="field" id="fHospital" hidden>
+              <label for="hospitalName">병원명 / 진료과 <span class="opt">선택</span></label>
+              <input type="text" id="hospitalName" name="hospitalName" placeholder="예: 화성중앙병원 정형외과" autocomplete="off" maxlength="60">
+            </div>
+
+            <div class="field" id="fNote">
+              <label for="note">특이사항 <span class="opt">선택</span></label>
+              <textarea id="note" name="note" placeholder="예: 휠체어 사용, 보호자 2명 방문, 알레르기 등" maxlength="300"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="submitBtn">
+              <span id="submitLabel">예약 신청하기</span>
+            </button>
+            <p class="hint tiny" style="text-align:center;margin:10px 0 0">신청 후 요양원에서 확인하면 <b>확정</b>으로 변경됩니다.</p>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title"><span class="num" style="background:var(--accent);color:#2A2000">i</span>이용 안내</h2>
+          <ul class="info-list">
+            <li><b>면회 시간</b> — 최소 하루 전(내일 이후) 예약 필수 · 목·금·토·일 10:30·11:00·13:30·14:00·15:00·16:00<br>월·화·수 13:30~16:00 (오후 하루 3건, 시간당 2팀)</li>
+            <li><b>외출·외박</b> — 면회와 같은 시간대에 인원·건수 제한 없이 예약할 수 있습니다.</li>
+            <li><b>변경·취소</b> — <b>내 예약</b> 탭에서 어르신 성함과 연락처로 조회한 뒤 변경하거나 취소할 수 있습니다.</li>
+            <li><b>문의</b> — 요양원 사무실 031-352-1212</li>
+          </ul>
+        </div>
+
+        <div class="facility-foot">
+          <b>화성플러스요양원</b><br>
+          경기도 화성시 효행구 화성플러스면 양노로29번길 15<br>
+          대표전화 031-352-1212
+        </div>
+      </section>
+
+      <!-- ============ 내 예약 확인 ============ -->
+      <section class="view" id="view-mine" hidden>
+        <div class="card">
+          <h2 class="card-title"><span class="num" style="background:var(--accent);color:#2A2000">✓</span>내 예약 확인</h2>
+          <p class="hint">예약하실 때 입력한 <b>어르신 성함</b>과 <b>연락처</b>로 조회합니다.</p>
+          <form id="mineForm" novalidate>
+            <div class="field" id="mElder">
+              <label for="mineName">어르신 성함 <span class="req">필수</span></label>
+              <input type="text" id="mineName" placeholder="예: 김순자" autocomplete="off" maxlength="20">
+              <div class="err">성함을 입력해 주세요.</div>
+            </div>
+            <div class="field" id="mPhone">
+              <label for="minePhone">연락처 <span class="req">필수</span></label>
+              <input type="tel" id="minePhone" placeholder="010-0000-0000" inputmode="numeric" autocomplete="tel" maxlength="13">
+              <div class="err">연락처를 정확히 입력해 주세요.</div>
+            </div>
+            <button class="btn btn-primary" type="submit">예약 조회하기</button>
+          </form>
+        </div>
+        <div id="mineResults"></div>
+      </section>
+
+      <!-- ============ 관리자 ============ -->
+      <section class="view" id="view-admin" hidden>
+        <div class="notice" role="note">
+          <span class="ico" aria-hidden="true">🏷️</span>
+          <div><b>화성플러스요양원</b> 예약 관리 시스템입니다. (기관 전용)</div>
+        </div>
+        <!-- gate -->
+        <div class="card admin-gate" id="adminGate">
+          <div class="lock-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2.4"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.4" r="1.3"/></svg>
+          </div>
+          <h2 class="card-title" style="justify-content:center;margin-bottom:4px">관리자(요양원) 로그인</h2>
+          <p class="hint" style="text-align:center">전체 예약 조회·확정·취소를 하실 수 있습니다.</p>
+          <form id="gateForm">
+            <div class="field" id="gPw">
+              <input type="password" id="adminPw" inputmode="text" maxlength="24" placeholder="비밀번호" aria-label="관리자 비밀번호" autocomplete="current-password" spellcheck="false" autocapitalize="off" style="letter-spacing:4px;text-align:center;font-size:20px;font-weight:800">
+              <div class="err">비밀번호가 맞지 않습니다.</div>
+            </div>
+            <p id="gateLockNote" hidden role="alert" style="margin:2px 0 10px;text-align:center;font-size:12.5px;font-weight:800;color:#a1261f;line-height:1.5"></p>
+            <button class="btn btn-primary" type="submit" id="gateBtn">관리자로 들어가기</button>
+          </form>
+        </div>
+
+        <!-- panel -->
+        <div id="adminPanel" hidden>
+          <div class="section-head">
+            <h2>예약 관리</h2>
+            <button class="btn btn-line btn-sm" type="button" id="adminLogout">로그아웃</button>
+          </div>
+
+          <div class="stat-grid" id="statGrid">
+            <div class="stat"><b id="stAll">0</b><span>전체</span></div>
+            <div class="stat"><b id="stToday">0</b><span>오늘</span></div>
+            <div class="stat"><b id="stPending">0</b><span>대기</span></div>
+            <div class="stat"><b id="stConfirmed">0</b><span>확정</span></div>
+          </div>
+
+          <div class="card" style="padding:13px 12px">
+            <div class="filter-row">
+              <label class="flt"><span>날짜</span><input type="date" id="filterDate" aria-label="날짜 필터"></label>
+              <label class="flt"><span>유형</span><select id="filterType" aria-label="유형 필터">
+                <option value="">전체 유형</option>
+                <option value="visit">면회</option>
+                <option value="outing">외출</option>
+                <option value="overnight">외박</option>
+              </select></label>
+            </div>
+            <div class="filter-row single">
+              <label class="flt"><span>상태</span><select id="filterStatus" aria-label="상태 필터">
+                <option value="">전체 상태</option>
+                <option value="pending">대기</option>
+                <option value="confirmed">확정</option>
+                <option value="canceled">취소됨</option>
+              </select></label>
+            </div>
+            <div class="filter-actions">
+              <button class="btn btn-line btn-sm" type="button" id="resetFilter">초기화</button>
+              <button class="btn btn-gold btn-sm" type="button" id="csvBtn">CSV 내보내기</button>
+            </div>
+          </div>
+
+          <div id="adminList"></div>
+
+          <div class="sync-box">
+            <div class="row" style="justify-content:space-between">
+              <strong style="font-size:13.5px">구글 시트 연동 (Apps Script)</strong>
+              <button class="btn btn-line btn-sm" type="button" id="syncToggle">설정 열기</button>
+            </div>
+            <div id="syncBody" hidden>
+              <label for="webAppUrl" style="font-size:12.5px;font-weight:700;color:#4B433A;display:block;margin-bottom:5px">웹 앱 URL</label>
+              <input type="url" id="webAppUrl" placeholder="https://script.google.com/macros/s/.../exec">
+              <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+                <button class="btn btn-gold btn-sm" type="button" id="saveUrlBtn">저장</button>
+                <button class="btn btn-line btn-sm" type="button" id="testUrlBtn">연결 테스트</button>
+                <button class="btn btn-line btn-sm" type="button" id="pullBtn">시트에서 가져오기</button>
+              </div>
+              <div class="sync-state" id="syncState"><span class="dot"></span><span id="syncStateText">연동되지 않음 · 이 기기에 저장 중</span></div>
+              <p class="hint tiny" style="margin:8px 0 0">URL을 넣지 않아도 이 기기(브라우저)에 예약이 저장되어 바로 사용할 수 있습니다. 연동하면 요양원 여러 기기에서 같은 예약을 봅니다.</p>
+            </div>
+          </div>
+
+          <div class="card" style="padding:12px">
+            <div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <strong style="font-size:13.5px">예약 정원 · 관리자 비밀번호</strong>
+              <button class="btn btn-line btn-sm" type="button" id="setToggle">변경</button>
+            </div>
+            <div id="setBody" hidden>
+              <div class="filter-row" style="margin-top:10px">
+                <div>
+                  <label for="capInput" class="tiny" style="font-weight:700;color:#4B433A">면회 시간당 정원(팀)</label>
+                  <input type="number" id="capInput" min="1" max="10" step="1">
+                </div>
+                <div>
+                  <label for="pwInput" class="tiny" style="font-weight:700;color:#4B433A">관리자 비밀번호</label>
+                  <input type="text" id="pwInput" maxlength="24" inputmode="text" autocomplete="new-password" spellcheck="false" autocapitalize="off">
+                </div>
+              </div>
+              <button class="btn btn-gold btn-sm btn-block" type="button" id="setSave">저장</button>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:6px">
+            <button class="btn btn-soft btn-sm btn-block" type="button" id="seedBtn">데모 예약 3건 넣기</button>
+            <button class="btn btn-danger btn-sm btn-block" type="button" id="clearBtn">저장된 예약 모두 삭제</button>
+          </div>
+          <p class="hint tiny" style="text-align:center;margin-top:10px">이 화면의 예약은 이 브라우저에 저장됩니다. 구글 시트 연동 시 시트가 기준이 됩니다.</p>
+        </div>
+      </section>
+
+    </div>
+
+    <footer class="legal-foot" role="contentinfo">
+      <p class="legal-copy">© 2026 김종문 (Restree). All rights reserved.</p>
+      <p class="legal-warn">본 시스템의 저작권은 제작자 김종문에게 있으며, 허가 없는 무단 사용·복제·재배포 및 불법 유출 시 관련 법령에 따라 법적 책임을 물을 수 있습니다.</p>
+    </footer>
+
+    <nav class="tabbar" role="tablist" aria-label="주요 메뉴">
+      <button class="tab on" data-view="book" role="tab" aria-selected="true" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M9 15h6M12 12.6v4.8" stroke-width="1.6"/></svg>
+        예약하기
+      </button>
+      <button class="tab" data-view="mine" role="tab" aria-selected="false" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6a2 2 0 0 1 2 2v14l-5-2.6L7 20V6a2 2 0 0 1 2-2z"/><path d="M10 9h4M10 12.5h4"/></svg>
+        내 예약
+      </button>
+      <button class="tab" data-view="admin" role="tab" aria-selected="false" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.2-3 7.6-7 9-4-1.4-7-4.8-7-9V6l7-3z"/><path d="M9.2 12.2l2 2 3.6-3.8"/></svg>
+        관리자
+      </button>
+    </nav>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* =====================================================================
+     기본 설정
+     ===================================================================== */
+  var FACILITY = {
+    name: "화성플러스요양원",
+    addr: "경기도 화성시 효행구 화성플러스면 양노로29번길 15",
+    tel: "031-352-1212"
+  };
+
+  var CONFIG = {
+    slots: ["10:30", "11:00", "13:30", "14:00", "15:00", "16:00"],
+    morning: ["10:30", "11:00"],
+    afternoon: ["13:30", "14:00", "15:00", "16:00"],
+    // 월(1)·화(2)·수(3): 오전 예약 불가, 오후 하루 3건까지
+    restrictedDays: [1, 2, 3],
+    dailyCap: 3,
+    windowDays: 60,
+    defaultPassword: "1111"
+  };
+
+  var TYPES = {
+    visit:     { label: "면회",        desc: "어르신 면회 신청",     icon: "visit" },
+    outing:    { label: "외출",        desc: "외출 신청",            icon: "outing" },
+    overnight: { label: "외박",        desc: "숙박 외박 신청",       icon: "overnight" },
+    hospital:  { label: "병원관련예약", desc: "병원 방문·진료 동행", icon: "hospital" }
+  };
+
+  var STATUS = {
+    pending:   { label: "대기" },
+    confirmed: { label: "확정" },
+    canceled:  { label: "취소됨" }
+  };
+
+  var STORE_KEY = "hpblue.bookings.v1";
+  var SET_KEY = "hpblue.settings.v1";
+  var SESSION_KEY = "hpblue.admin.session";
+  var LOOKUP_KEY = "hpblue.lookup.v1";
+
+  /* =====================================================================
+     상태
+     ===================================================================== */
+  var state = {
+    view: "book",
+    type: null,
+    date: null,
+    time: null,
+    hospitalTime: "10:00",
+    calMonth: null,      // Date (1st of month)
+    adminAuthed: false,
+    filters: { date: "", type: "", status: "" },
+    lastLookup: null
+  };
+
+  var settings = loadSettings();
+  var bookings = loadBookings();
+
+  /* =====================================================================
+     저장소
+     ===================================================================== */
+  function safeJSON(s, fallback) {
+    try { var v = JSON.parse(s); return v == null ? fallback : v; } catch (e) { return fallback; }
+  }
+  function loadSettings() {
+    var base = { webAppUrl: "https://script.google.com/macros/s/AKfycbxFBjrESB9iyW4fi5KT6m6opnCxqIrReyJNGeoAEwni2b3yCRUfqlTRK--m4-bNzZcX_A/exec", slotCapacity: 2, adminPassword: CONFIG.defaultPassword, lastSync: "" };
+    var s = {};
+    try { s = safeJSON(localStorage.getItem(SET_KEY), {}) || {}; } catch (e) { s = {}; }
+    for (var k in base) { if (s[k] === undefined) s[k] = base[k]; }
+    if (!(Number(s.slotCapacity) >= 1)) s.slotCapacity = 2;
+    return s;
+  }
+  function saveSettings() {
+    settings.slotCapacity = Math.max(1, Math.min(10, Number(settings.slotCapacity) || 2));
+    try { localStorage.setItem(SET_KEY, JSON.stringify(settings)); } catch (e) {}
+  }
+  function loadBookings() {
+    var arr = [];
+    try { arr = safeJSON(localStorage.getItem(STORE_KEY), []) || []; } catch (e) { arr = []; }
+    if (!Array.isArray(arr)) arr = [];
+    return arr.map(normalize).filter(Boolean);
+  }
+  function saveBookings() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(bookings)); } catch (e) { toast("저장 공간이 부족합니다.", true); }
+  }
+  function normalize(b) {
+    if (!b || !b.date || !b.time || !b.type) return null;
+    return {
+      id: b.id || makeId(),
+      type: TYPES[b.type] ? b.type : "visit",
+      date: normDateStr(b.date),
+      time: normTimeStr(b.time),
+      elderName: String(b.elderName || ""),
+      applicantName: String(b.applicantName || ""),
+      phone: String(b.phone || ""),
+      relation: String(b.relation || ""),
+      note: String(b.note || ""),
+      returnDate: b.returnDate ? normDateStr(b.returnDate) : "",
+      hospitalName: b.hospitalName ? String(b.hospitalName) : "",
+      status: STATUS[b.status] ? b.status : "pending",
+      createdAt: b.createdAt || new Date().toISOString(),
+      updatedAt: b.updatedAt || b.createdAt || new Date().toISOString(),
+      pending: !!b.pending,
+      server: !!b.server
+    };
+  }
+
+  /* =====================================================================
+     날짜·시간 유틸
+     ===================================================================== */
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  /* 날짜·시간 형식 통일 — 시트에서 '2026.12.05'·'2026-12-05T00:00:00.000Z'
+     같은 값이 와도 항상 YYYY-MM-DD 로 맞춰, 오늘 날짜 비교가 어긋나지 않게 합니다. */
+  function normDateStr(v) {
+    var s = String(v == null ? "" : v).trim();
+    if (!s) return "";
+    if (s.indexOf("T") !== -1) s = s.slice(0, s.indexOf("T"));
+    s = s.replace(/\./g, "-").replace(/\//g, "-");
+    var m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (m) return m[1] + "-" + pad(Number(m[2])) + "-" + pad(Number(m[3]));
+    return s;
+  }
+  function normTimeStr(v) {
+    var s = String(v == null ? "" : v).trim();
+    var m = s.match(/^(\d{1,2}):(\d{2})/);
+    return m ? pad(Number(m[1])) + ":" + m[2] : s;
+  }
+  function dateToStr(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function strToDate(s) { var p = String(s).split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+  function todayStr() { return dateToStr(new Date()); }
+  function addDays(s, n) { var d = strToDate(s); d.setDate(d.getDate() + n); return dateToStr(d); }
+  function diffDays(a, b) { return Math.round((strToDate(b) - strToDate(a)) / 86400000); }
+  var DOW = ["일", "월", "화", "수", "목", "금", "토"];
+  function dowOf(s) { return strToDate(s).getDay(); }
+  function isRestrictedDay(s) { return CONFIG.restrictedDays.indexOf(dowOf(s)) !== -1; }
+  function fmtDate(s) {
+    var d = strToDate(s);
+    return d.getFullYear() + "." + pad(d.getMonth() + 1) + "." + pad(d.getDate()) + " (" + DOW[d.getDay()] + ")";
+  }
+  function fmtDateShort(s) {
+    var d = strToDate(s);
+    return (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + DOW[d.getDay()] + ")";
+  }
+  function nowHM() { var d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+  function isPastSlot(dateStr, time) {
+    if (dateStr !== todayStr()) return false;
+    var a = nowHM().split(":").map(Number), b = time.split(":").map(Number);
+    return (b[0] * 60 + b[1]) <= (a[0] * 60 + a[1]) + 20; // 20분 전까지만 신청
+  }
+  function windowEnd() { return addDays(todayStr(), CONFIG.windowDays); }
+
+  /* =====================================================================
+     예약 규칙
+     ===================================================================== */
+  function activeBookings() {
+    return bookings.filter(function (b) { return b.status !== "canceled"; });
+  }
+  // 정원·하루 건수는 '면회'만 셉니다. 외출·외박·병원예약은 몇 건이든 영향을 주지 않습니다.
+  // exceptId : 예약 변경 시 '자기 자신의 기존 예약'은 정원에서 빼고 계산합니다.
+  function slotCount(dateStr, time, exceptId) {
+    return activeBookings().filter(function (b) {
+      return b.date === dateStr && b.time === time && b.type === "visit" && (!exceptId || b.id !== exceptId);
+    }).length;
+  }
+  function dayCount(dateStr, exceptId) {
+    return activeBookings().filter(function (b) {
+      return b.date === dateStr && b.type === "visit" && (!exceptId || b.id !== exceptId);
+    }).length;
+  }
+  // 면회만 6개 타임·시간당 정원·하루 3건 제한을 받고,
+  // 외출·외박·병원관련예약은 건수 제한 없이 접수합니다.
+  function canBook(dateStr, time, type, exceptId) {
+    if (!dateStr || !time) return { ok: false, reason: "날짜와 시간을 선택해 주세요." };
+    if (dateStr < todayStr()) return { ok: false, reason: "지난 날짜입니다." };
+    if (type === "visit" && dateStr <= todayStr()) return { ok: false, reason: "면회는 최소 하루 전(내일 이후)부터 예약할 수 있습니다." };
+    if (dateStr > windowEnd()) return { ok: false, reason: "예약 가능 기간(" + CONFIG.windowDays + "일)이 지났습니다." };
+    if (type === "hospital") {
+      if (time.length < 4) return { ok: false, reason: "방문 시간을 입력해 주세요." };
+      return { ok: true };
+    }
+    if (CONFIG.slots.indexOf(time) === -1) return { ok: false, reason: "예약 가능한 시간이 아닙니다." };
+    if (isPastSlot(dateStr, time)) return { ok: false, reason: "지난 시간입니다." };
+    if (isRestrictedDay(dateStr) && CONFIG.morning.indexOf(time) !== -1) {
+      return { ok: false, reason: "월·화·수요일 오전은 예약할 수 없습니다." };
+    }
+    if (type !== "visit") return { ok: true };   // 외출·외박은 인원·건수 제한 없음
+    if (isRestrictedDay(dateStr) && dayCount(dateStr, exceptId) >= CONFIG.dailyCap) {
+      return { ok: false, reason: "해당 날짜는 오후 " + CONFIG.dailyCap + "건이 모두 찼습니다." };
+    }
+    if (slotCount(dateStr, time, exceptId) >= settings.slotCapacity) {
+      return { ok: false, reason: "해당 시간은 정원이 찼습니다." };
+    }
+    return { ok: true };
+  }
+  function dayBookable(dateStr, type) {
+    if (dateStr < todayStr() || dateStr > windowEnd()) return false;
+    if (type === "hospital") return true;
+    for (var i = 0; i < CONFIG.slots.length; i++) {
+      if (canBook(dateStr, CONFIG.slots[i], type).ok) return true;
+    }
+    return false;
+  }
+  function quotaText(dateStr) {
+    if (!isRestrictedDay(dateStr)) return null;
+    var used = dayCount(dateStr);
+    return { used: used, cap: CONFIG.dailyCap, left: Math.max(0, CONFIG.dailyCap - used) };
+  }
+
+  /* =====================================================================
+     돔 헬퍼
+     ===================================================================== */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  var toastTimer = null;
+  function toast(msg, isErr) {
+    var t = $("#toast");
+    t.textContent = msg;
+    t.className = "show" + (isErr ? " err" : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.className = isErr ? "err" : ""; }, 2600);
+  }
+  function openSheet(html) {
+    var t = $("#toast");
+    if (t) t.className = "";
+    clearTimeout(toastTimer);
+    $("#sheet").innerHTML = html;
+    $("#overlay").hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+  function closeSheet() {
+    $("#overlay").hidden = true;
+    $("#sheet").innerHTML = "";
+    document.body.style.overflow = "";
+  }
+  $("#overlay").addEventListener("click", function (e) {
+    if (e.target === $("#overlay") && $("#sheet").dataset.dismissible === "1") closeSheet();
+  });
+
+  /* =====================================================================
+     전화번호 자동 하이픈 / 검증
+     ===================================================================== */
+  function digits(v) { return String(v || "").replace(/[^0-9]/g, ""); }
+  function formatPhone(v) {
+    var d = digits(v).slice(0, 11);
+    if (!d) return "";
+    if (d.length < 4) return d;
+    if (d.slice(0, 2) === "02") {
+      if (d.length <= 5) return d.slice(0, 2) + "-" + d.slice(2);
+      if (d.length <= 9) return d.slice(0, 2) + "-" + d.slice(2, d.length - 4) + "-" + d.slice(d.length - 4);
+      return d.slice(0, 2) + "-" + d.slice(2, d.length - 4) + "-" + d.slice(d.length - 4);
+    }
+    if (d.length < 7) return d.slice(0, 3) + "-" + d.slice(3);
+    if (d.length < 10) return d.slice(0, 3) + "-" + d.slice(3, 6) + "-" + d.slice(6);
+    if (d.length === 10) return d.slice(0, 3) + "-" + d.slice(3, 6) + "-" + d.slice(6);
+    return d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
+  }
+  function validPhone(v) {
+    var d = digits(v);
+    if (d.length < 9 || d.length > 11) return false;
+    if (d.slice(0, 2) === "02") return /^02\d{7,8}$/.test(d);
+    return /^0\d{9,10}$/.test(d);
+  }
+
+  /* =====================================================================
+     보안 · 입력 검증 필터 (2026-11-28)
+     · 관리자 로그인 3회 실패 → 5분 잠금
+     · 예약 연속(30초)·직전 동일 건 중복 신청 차단
+     · HTML 태그·제어문자·이상 입력 차단 및 정제
+     ===================================================================== */
+  var ADMIN_MAX_FAILS = 3;
+  var ADMIN_LOCK_MS = 300 * 1000;
+  var SUBMIT_COOLDOWN_MS = 30 * 1000;
+  var GUARD_KEY = "hpblue.submit.guard.v1";
+  var ADMIN_LOCK_KEY = "hpblue.admin.lock.v1";
+
+  function hasUnsafeText(v) {
+    var s = String(v == null ? "" : v);
+    if (/[\u0000-\u001F\u007F]/.test(s)) return true;                  // 제어문자
+    if (/[<>{}]/.test(s)) return true;                                 // HTML 태그·스크립트 괄호
+    if (/script\s*:|javascript\s*:|vbscript\s*:|data\s*:\s*text\/html/i.test(s)) return true;
+    if (/\bon[a-z]+\s*=/i.test(s)) return true;                        // onclick= 등 이벤트 속성
+    return false;
+  }
+  function sanitizeText(v, max) {
+    var s = String(v == null ? "" : v)
+      .replace(/[\u0000-\u001F\u007F]+/g, " ")
+      .replace(/<[^>]*>/g, "")
+      .replace(/[<>{}]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    return max ? s.slice(0, max) : s;
+  }
+  function guardText(value, fieldId, label) {
+    if (value && hasUnsafeText(value)) { setInvalid(fieldId, true); return label; }
+    return "";
+  }
+
+  /* 연속 신청 쿨다운 · 직전 신청 서명 */
+  function loadGuard() {
+    var g = {};
+    try { g = safeJSON(localStorage.getItem(GUARD_KEY), {}) || {}; } catch (e) { g = {}; }
+    return { at: Number(g.at) || 0, sig: String(g.sig || "") };
+  }
+  function markSubmitted(sig) {
+    try { localStorage.setItem(GUARD_KEY, JSON.stringify({ at: Date.now(), sig: String(sig || "") })); } catch (e) {}
+  }
+  function cooldownLeftMs() {
+    var g = loadGuard();
+    if (!g.at) return 0;
+    var left = SUBMIT_COOLDOWN_MS - (Date.now() - g.at);
+    return left > 0 ? left : 0;
+  }
+  function bookingSig(type, date, time, phone, who) {
+    return [type, date, time, digits(phone), String(who || "").replace(/\s+/g, "")].join("|");
+  }
+
+  /* 관리자 로그인 잠금 — 3회 연속 실패 시 5분 차단 */
+  function loadAdminLock() {
+    var l = {};
+    try { l = safeJSON(localStorage.getItem(ADMIN_LOCK_KEY), {}) || {}; } catch (e) { l = {}; }
+    var fails = Number(l.fails) || 0;
+    var until = Number(l.lockedUntil) || 0;
+    if (until && until <= Date.now()) { fails = 0; until = 0; saveAdminLock(fails, until); }
+    return { fails: fails, lockedUntil: until };
+  }
+  function saveAdminLock(fails, until) {
+    try { localStorage.setItem(ADMIN_LOCK_KEY, JSON.stringify({ fails: fails, lockedUntil: until })); } catch (e) {}
+  }
+  function adminLockLeftMs() {
+    var l = loadAdminLock();
+    return l.lockedUntil > Date.now() ? l.lockedUntil - Date.now() : 0;
+  }
+  function fmtLeft(ms) {
+    var s = Math.max(0, Math.ceil(ms / 1000));
+    var m = Math.floor(s / 60), r = s - m * 60;
+    return m > 0 ? (m + "분 " + (r < 10 ? "0" : "") + r + "초") : (r + "초");
+  }
+  function recordAdminFail() {
+    var l = loadAdminLock();
+    l.fails = (Number(l.fails) || 0) + 1;
+    if (l.fails >= ADMIN_MAX_FAILS) {
+      saveAdminLock(ADMIN_MAX_FAILS, Date.now() + ADMIN_LOCK_MS);
+      return { locked: true, fails: ADMIN_MAX_FAILS };
+    }
+    saveAdminLock(l.fails, 0);
+    return { locked: false, fails: l.fails };
+  }
+
+  var gateTimer = null;
+  function renderGateLock() {
+    var note = $("#gateLockNote"), btn = $("#gateBtn"), pw = $("#adminPw");
+    if (!note || !btn || !pw) return;
+    var left = adminLockLeftMs();
+    if (left > 0) {
+      note.hidden = false;
+      note.textContent = "비밀번호를 " + ADMIN_MAX_FAILS + "회 잘못 입력해 잠겼습니다. " + fmtLeft(left) + " 후 다시 시도해 주세요.";
+      pw.disabled = true; pw.value = "";
+      btn.disabled = true; btn.textContent = "잠금 중 · " + fmtLeft(left);
+      if (!gateTimer) gateTimer = setInterval(renderGateLock, 1000);
+    } else {
+      note.hidden = true; note.textContent = "";
+      pw.disabled = false; btn.disabled = false; btn.textContent = "관리자로 들어가기";
+      if (gateTimer) { clearInterval(gateTimer); gateTimer = null; }
+    }
+  }
+
+
+  /* =====================================================================
+     탭 전환
+     ===================================================================== */
+  function setView(v) {
+    state.view = v;
+    ["book", "mine", "admin"].forEach(function (k) {
+      var el = $("#view-" + k);
+      if (el) el.hidden = (k !== v);
+    });
+    $$(".tab").forEach(function (t) {
+      var on = t.dataset.view === v;
+      t.classList.toggle("on", on);
+      t.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    $("#appBody").scrollTop = 0;
+    if (v === "mine") renderMine();
+    if (v === "admin") renderAdmin();
+  }
+  $$(".tab").forEach(function (t) {
+    t.addEventListener("click", function () { setView(t.dataset.view); });
+  });
+
+  /* =====================================================================
+     단계 표시
+     ===================================================================== */
+  function updateStepper() {
+    var step = !state.type ? 1 : (!state.date || !state.time ? 2 : 3);
+    $$("#stepper li").forEach(function (li) {
+      var n = Number(li.dataset.step);
+      li.classList.toggle("active", n === step);
+      li.classList.toggle("done", n < step);
+    });
+    $("#stepType").hidden = false;
+    $("#stepDate").hidden = !state.type;
+    $("#stepTime").hidden = !state.type || !state.date;
+    $("#stepForm").hidden = !(state.date && state.time);
+  }
+
+  /* =====================================================================
+     유형 선택
+     ===================================================================== */
+  $$("#typeGrid .type-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      selectType(btn.dataset.type);
+    });
+  });
+
+  function selectType(type) {
+    var changed = state.type !== type;
+    state.type = type;
+    if (changed) { state.date = null; state.time = null; }
+    $$("#typeGrid .type-btn").forEach(function (b) {
+      b.classList.toggle("on", b.dataset.type === type);
+    });
+    // 기본 달: 이번 달
+    var t = strToDate(todayStr());
+    state.calMonth = new Date(t.getFullYear(), t.getMonth(), 1);
+    // 유형별 라벨
+    var isHosp = type === "hospital";
+    $("#lblApplicant").innerHTML = (isHosp ? "방문자 성함" : "신청자 성함") + ' <span class="req">필수</span>';
+    $("#lblPhone").innerHTML = (isHosp ? "방문자 연락처" : "연락처") + ' <span class="req">필수</span>';
+    $("#fRelation").hidden = isHosp;
+    $("#fReturnDate").hidden = type !== "overnight";
+    $("#fHospital").hidden = !isHosp;
+    $("#timeTitle").textContent = isHosp ? "방문 시간을 정해 주세요" : "시간을 선택해 주세요";
+    $("#slotGrid").hidden = isHosp;
+    $("#hospitalTimeBox").hidden = !isHosp;
+    $("#quotaBox").innerHTML = "";
+    $("#dateTypeLabel").textContent = TYPES[type].label;
+    $("#pickedType").textContent = TYPES[type].label;
+    renderCalendar();
+    renderSlots();
+    updateStepper();
+    var el = $("#stepDate");
+    if (el && !el.hidden && changed) {
+      setTimeout(function () { el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
+    }
+  }
+
+  /* =====================================================================
+     달력
+     ===================================================================== */
+  /* 그날 면회 자리가 모두 찬 날인지 (달력 '마감' 표시용) */
+  function dayFullForVisit(ds) {
+    if (isRestrictedDay(ds)) {
+      if (dayCount(ds) >= CONFIG.dailyCap) return true;
+      return CONFIG.afternoon.every(function (t) { return slotCount(ds, t) >= settings.slotCapacity; });
+    }
+    return CONFIG.slots.every(function (t) { return slotCount(ds, t) >= settings.slotCapacity; });
+  }
+
+  function renderCalendar() {
+    var grid = $("#calGrid");
+    if (!grid) return;
+    var base = state.calMonth || (function () { var t = strToDate(todayStr()); return new Date(t.getFullYear(), t.getMonth(), 1); })();
+    var y = base.getFullYear(), m = base.getMonth();
+    $("#calTitle").textContent = y + "년 " + (m + 1) + "월";
+
+    var first = new Date(y, m, 1);
+    var startDow = first.getDay();
+    var daysInMonth = new Date(y, m + 1, 0).getDate();
+    var cells = [];
+    var tS = todayStr();
+    for (var i = 0; i < startDow; i++) cells.push('<div class="cal-cell empty" aria-hidden="true"></div>');
+    for (var d = 1; d <= daysInMonth; d++) {
+      var ds = y + "-" + pad(m + 1) + "-" + pad(d);
+      var dow = new Date(y, m, d).getDay();
+      var cls = ["cal-cell"];
+      var label = "";
+      var disabled = false;
+      if (ds === tS) cls.push("today");
+      if (dow === 0) cls.push("sun");
+      if (dow === 6) cls.push("sat");
+
+      if (ds < tS) { disabled = true; }
+      else if (ds > windowEnd()) { disabled = true; }
+      else if (!dayBookable(ds, state.type)) {
+        disabled = true;
+        if (state.type === "visit" && dayFullForVisit(ds)) { cls.push("full"); label = "마감"; }
+      } else {
+        cls.push("avail");
+        if (state.type === "visit" && isRestrictedDay(ds)) {
+          var q = quotaText(ds);
+          label = q.left + "/" + q.cap;
+        }
+      }
+      if (state.date === ds) cls.push("sel");
+      var statusAria = (label === "마감") ? " 예약 마감" : (disabled ? " 예약 불가" : " 예약 가능");
+      var aria = (m + 1) + "월 " + d + "일 " + DOW[dow] + "요일" + statusAria +
+        (label && label !== "마감" ? " 오후 잔여 " + quotaText(ds).left + "건" : "");
+      cells.push('<button type="button" class="' + cls.join(" ") + '" role="gridcell" data-date="' + ds + '"' +
+        (disabled ? " disabled" : "") + ' aria-label="' + esc(aria) + '"' + (state.date === ds ? ' aria-current="date"' : "") + '>' +
+        '<span class="d">' + d + "</span>" + (label ? '<span class="tag">' + label + "</span>" : "") + "</button>");
+    }
+    grid.innerHTML = cells.join("");
+
+    $$("#calGrid .cal-cell[data-date]").forEach(function (btn) {
+      btn.addEventListener("click", function () { selectDate(btn.dataset.date); });
+    });
+
+    // 달 이동 가능 범위
+    var t = strToDate(tS);
+    var curY = y, curM = m;
+    var thisY = t.getFullYear(), thisM = t.getMonth();
+    $("#calPrev").disabled = (curY < thisY) || (curY === thisY && curM <= thisM);
+    var end = strToDate(windowEnd());
+    $("#calNext").disabled = (curY > end.getFullYear()) || (curY === end.getFullYear() && curM >= end.getMonth());
+  }
+
+  $("#calPrev").addEventListener("click", function () {
+    var b = state.calMonth; state.calMonth = new Date(b.getFullYear(), b.getMonth() - 1, 1); renderCalendar();
+  });
+  $("#calNext").addEventListener("click", function () {
+    var b = state.calMonth; state.calMonth = new Date(b.getFullYear(), b.getMonth() + 1, 1); renderCalendar();
+  });
+
+  function selectDate(ds) {
+    state.date = ds;
+    if (state.type === "hospital") {
+      state.time = state.hospitalTime || "10:00";
+    } else {
+      // 이전 선택 시간이 더 이상 가능하지 않으면 해제
+      if (state.time && !canBook(ds, state.time, state.type).ok) state.time = null;
+    }
+    renderCalendar();
+    renderSlots();
+    renderPicked();
+    updateStepper();
+    if (state.time) {
+      setTimeout(function () { $("#stepForm").scrollIntoView({ behavior: "smooth", block: "start" }); }, 80);
+    } else {
+      if (state.type === "hospital") updateHospitalTime();
+      setTimeout(function () { $("#stepTime").scrollIntoView({ behavior: "smooth", block: "start" }); }, 80);
+    }
+  }
+
+  /* =====================================================================
+     시간 선택
+     ===================================================================== */
+  function renderSlots() {
+    var grid = $("#slotGrid");
+    var legend = $("#slotLegend");
+    if (!grid) return;
+    if (!state.date || state.type === "hospital") {
+      grid.innerHTML = "";
+      if (legend) legend.hidden = true;
+      return;
+    }
+    if (legend) legend.hidden = false;
+    var restricted = isRestrictedDay(state.date);
+    var q = quotaText(state.date);
+
+    // 오후 잔여 안내 (면회만 건수 제한)
+    var qBox = $("#quotaBox");
+    if (state.type !== "visit") {
+      qBox.innerHTML = '<div class="quota"><div><div class="q-t">' +
+        (restricted ? "월·화·수요일은 오후 시간대만 예약됩니다" : "목·금·토·일은 6개 시간대 모두 예약할 수 있습니다") +
+        '</div><div class="q-n">' + TYPES[state.type].label + '은 인원·건수 제한 없이 접수됩니다</div></div></div>';
+    } else if (restricted) {
+      var closed = q.left === 0;
+      qBox.innerHTML = '<div class="quota' + (closed ? " closed" : "") + '">' +
+        '<div><div class="q-t">월·화·수요일은 오후 시간대만 예약됩니다</div>' +
+        '<div class="q-n">' + (closed ? "오늘은 오후 예약이 모두 마감되었습니다" :
+          "오후 잔여 <b>" + q.left + "/" + q.cap + "건</b>") + "</div></div></div>";
+    } else {
+      qBox.innerHTML = '<div class="quota"><div><div class="q-t">목·금·토·일은 6개 시간대 모두 예약할 수 있습니다</div>' +
+        '<div class="q-n">면회 시간당 정원 <b>' + settings.slotCapacity + "팀</b></div></div></div>";
+    }
+
+    var html = "";
+    CONFIG.slots.forEach(function (time) {
+      var check = canBook(state.date, time, state.type);
+      var used = slotCount(state.date, time);
+      var isMorning = CONFIG.morning.indexOf(time) !== -1;
+      var cls = ["slot"];
+      var statusText = "";
+      var disabled = false;
+
+      if (restricted && isMorning) {
+        disabled = true; cls.push("closed"); statusText = "예약 불가";
+      } else if (!check.ok) {
+        disabled = true;
+        var reason = String(check.reason || "");
+        if (reason.indexOf("정원") !== -1 || reason.indexOf("모두 찼") !== -1) { cls.push("full"); statusText = "마감"; }
+        else if (reason.indexOf("지난 시간") !== -1) { cls.push("closed"); statusText = "지난 시간"; }
+        else { cls.push("closed"); statusText = "예약 불가"; }
+      } else if (state.type !== "visit") {
+        cls.push("avail"); statusText = "예약 가능";
+      } else {
+        var left = settings.slotCapacity - used;
+        if (used === 0) { cls.push("avail"); statusText = "예약 가능"; }
+        else if (left > 0) { cls.push("busy"); statusText = "잔여 " + left + "팀"; }
+        else { cls.push("full"); statusText = "마감"; }
+      }
+      if (state.time === time) cls.push("on");
+      html += '<button type="button" class="' + cls.join(" ") + '" data-time="' + time + '"' +
+        (disabled ? " disabled" : "") + ' aria-pressed="' + (state.time === time) + '" aria-label="' +
+        esc(time + " " + statusText) + '">' +
+        '<div class="t">' + time + "</div><div class=\"s\">" + statusText + "</div></button>";
+    });
+    grid.innerHTML = html;
+    $$("#slotGrid .slot").forEach(function (b) {
+      b.addEventListener("click", function () { selectTime(b.dataset.time); });
+    });
+  }
+
+  function selectTime(time) {
+    state.time = time;
+    renderSlots();
+    renderPicked();
+    updateStepper();
+    setTimeout(function () { $("#stepForm").scrollIntoView({ behavior: "smooth", block: "start" }); }, 80);
+  }
+
+  // 병원 시간 입력
+  var hTime = $("#hospitalTime");
+  hTime.addEventListener("input", updateHospitalTime);
+  $$("#timeQuick .chip").forEach(function (c) {
+    c.addEventListener("click", function () {
+      hTime.value = c.dataset.time;
+      updateHospitalTime();
+    });
+  });
+  function updateHospitalTime() {
+    var v = hTime.value || "";
+    state.hospitalTime = v;
+    $$("#timeQuick .chip").forEach(function (c) { c.classList.toggle("on", c.dataset.time === v); });
+    if (state.type === "hospital" && state.date && v) {
+      state.time = v;
+      renderPicked();
+      updateStepper();
+    } else if (state.type === "hospital") {
+      state.time = null;
+      updateStepper();
+    }
+  }
+
+  function renderPicked() {
+    if (!state.type || !state.date) return;
+    $("#pickedType").textContent = TYPES[state.type].label;
+    $("#pickedName").textContent = state.type === "hospital" ? "병원 방문" : fmtDateShort(state.date);
+    $("#pickedWhen").textContent = (state.time ? state.time : "시간 미선택") + (state.date ? "" : "");
+    if (state.type === "hospital") $("#pickedName").textContent = fmtDateShort(state.date) + " 병원 방문";
+    // 복귀 예정일 최소값
+    var rd = $("#returnDate");
+    if (rd) {
+      var min = addDays(state.date, 1);
+      rd.min = min;
+      if (rd.value && rd.value < min) rd.value = "";
+    }
+  }
+
+  /* =====================================================================
+     폼 검증
+     ===================================================================== */
+  function setInvalid(id, on) {
+    var f = $(id);
+    if (f) f.classList.toggle("invalid", !!on);
+  }
+  // 전화번호 자동 하이픈
+  ["#phone", "#minePhone"].forEach(function (sel) {
+    var el = $(sel);
+    if (!el) return;
+    el.addEventListener("input", function () {
+      var atEnd = el.selectionStart === el.value.length;
+      var formatted = formatPhone(el.value);
+      el.value = formatted;
+      if (atEnd) { try { el.setSelectionRange(formatted.length, formatted.length); } catch (e) {} }
+      if (sel === "#phone") setInvalid("#fPhone", false);
+      else setInvalid("#mPhone", false);
+    });
+  });
+
+  // 입력 수정 시 표시 해제 (이상 문자·형식 오류 표시)
+  $$("#bookingForm input, #bookingForm textarea, #bookingForm select").forEach(function (el) {
+    el.addEventListener("input", function () {
+      var f = el.closest ? el.closest(".field") : null;
+      if (f) f.classList.remove("invalid");
+    });
+  });
+
+  $("#bookingForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    submitBooking();
+  });
+
+  function collect() {
+    var isHosp = state.type === "hospital";
+    return {
+      elderName: $("#elderName").value.trim(),
+      applicantName: $("#applicantName").value.trim(),
+      phone: $("#phone").value.trim(),
+      relation: isHosp ? "" : $("#relation").value,
+      note: $("#note").value.trim(),
+      returnDate: state.type === "overnight" ? $("#returnDate").value : "",
+      hospitalName: isHosp ? $("#hospitalName").value.trim() : ""
+    };
+  }
+
+  function submitBooking() {
+    if (!state.type || !state.date || !state.time) {
+      toast("날짜와 시간을 먼저 선택해 주세요.", true);
+      return;
+    }
+    var data = collect();
+    var badText = guardText(data.elderName, "#fElder", "어르신 성함") ||
+      guardText(data.applicantName, "#fApplicant", "신청자 성함") ||
+      guardText(data.note, "#fNote", "특이사항") ||
+      guardText(data.hospitalName, "#fHospital", "병원명");
+    if (badText) {
+      toast(badText + "에 사용할 수 없는 문자(< > { } 등)가 있습니다. 내용을 지우고 다시 입력해 주세요.", true);
+      return;
+    }
+    var ok = true;
+    setInvalid("#fElder", false); setInvalid("#fApplicant", false); setInvalid("#fRelation", false);
+    setInvalid("#fPhone", false); setInvalid("#fReturnDate", false);
+
+    if (!data.elderName) { setInvalid("#fElder", true); ok = false; }
+    if (!data.applicantName) { setInvalid("#fApplicant", true); ok = false; }
+    if (state.type !== "hospital" && !data.relation) { setInvalid("#fRelation", true); ok = false; }
+    if (!validPhone(data.phone)) { setInvalid("#fPhone", true); ok = false; }
+    if (state.type === "overnight") {
+      if (!data.returnDate || data.returnDate <= state.date) { setInvalid("#fReturnDate", true); ok = false; }
+    }
+    if (!ok) {
+      toast("입력하지 않았거나 형식이 맞지 않는 항목이 있습니다.", true);
+      var firstBad = $(".field.invalid input, .field.invalid select");
+      if (firstBad) { firstBad.focus(); firstBad.scrollIntoView({ block: "center", behavior: "smooth" }); }
+      return;
+    }
+
+    var check = canBook(state.date, state.time, state.type);
+    if (!check.ok) {
+      toast(check.reason, true);
+      renderCalendar(); renderSlots();
+      return;
+    }
+    // 같은 연락처의 중복 신청 방지(같은 날짜·시간·유형)
+    var dup = activeBookings().filter(function (b) {
+      return b.date === state.date && b.time === state.time && b.type === state.type &&
+        digits(b.phone) === digits(data.phone);
+    });
+    if (dup.length) {
+      toast("같은 날짜·시간에 이미 신청한 예약이 있습니다. (중복 신청 방지)", true);
+      return;
+    }
+
+    // 연속·도배 신청 차단 — 30초 쿨다운 + 직전 신청과 동일한 건 차단
+    var wait = cooldownLeftMs();
+    if (wait > 0) {
+      toast("연속 신청이 감지되었습니다. " + Math.ceil(wait / 1000) + "초 후 다시 시도해 주세요.", true);
+      return;
+    }
+    var sig = bookingSig(state.type, state.date, state.time, data.phone, data.elderName);
+    if (loadGuard().sig === sig) {
+      toast("직전에 접수한 것과 같은 예약입니다. 중복 신청은 접수되지 않습니다.", true);
+      return;
+    }
+
+    var record = normalize({
+      id: makeId(),
+      type: state.type,
+      date: state.date,
+      time: state.time,
+      elderName: sanitizeText(data.elderName, 40),
+      applicantName: sanitizeText(data.applicantName, 40),
+      phone: formatPhone(data.phone),
+      relation: sanitizeText(data.relation, 20),
+      note: sanitizeText(data.note, 300),
+      returnDate: data.returnDate,
+      hospitalName: sanitizeText(data.hospitalName, 60),
+      status: "pending",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      pending: !!settings.webAppUrl,
+      server: false
+    });
+
+    markSubmitted(sig);
+    bookings.unshift(record);
+    saveBookings();
+    var btn = $("#submitBtn");
+    btn.disabled = true;
+    $("#submitLabel").textContent = "신청 중…";
+
+    // 원격 저장 시도 (실패해도 이 기기에는 저장됨)
+    sendRemote(record).then(function (res) {
+      btn.disabled = false;
+      $("#submitLabel").textContent = "예약 신청하기";
+      if (res && res.ok && res.booking) {
+        var updated = normalize(res.booking);
+        updated.pending = false; updated.server = true;
+        replaceBooking(record.id, updated);
+        // 서버가 부여한 접수번호 유지
+        record = updated;
+        saveBookings();
+      }
+      showSuccess(record);
+      resetForm();
+    }).catch(function (err) {
+      btn.disabled = false;
+      $("#submitLabel").textContent = "예약 신청하기";
+      setSyncState("연결 실패 · 기기에 저장됨 (" + (err.message || err) + ")", "err");
+      showSuccess(record, true);
+      resetForm();
+    });
+  }
+
+  function replaceBooking(id, nb) {
+    for (var i = 0; i < bookings.length; i++) {
+      if (bookings[i].id === id) { bookings[i] = nb; return; }
+    }
+    bookings.unshift(nb);
+  }
+
+  function resetForm() {
+    $("#bookingForm").reset();
+    $("#pickedWhen").textContent = "";
+    state.hospitalTime = "10:00";
+    state.time = null;
+    state.date = null;
+    $$("#typeGrid .type-btn").forEach(function (b) { b.classList.toggle("on", false); });
+    $$(".field").forEach(function (f) { f.classList.remove("invalid"); });
+    state.type = null;
+    $("#stepDate").hidden = true;
+    $("#stepTime").hidden = true;
+    $("#stepForm").hidden = true;
+    $("#fRelation").hidden = false;
+    $("#fReturnDate").hidden = true;
+    $("#fHospital").hidden = true;
+    $("#quotaBox").innerHTML = "";
+    $("#slotGrid").innerHTML = "";
+    updateStepper();
+    $("#appBody").scrollTop = 0;
+  }
+
+  function summaryHTML(b) {
+    var rows = [];
+    rows.push(["유형", TYPES[b.type].label]);
+    rows.push(["날짜", fmtDate(b.date)]);
+    rows.push(["시간", b.time]);
+    rows.push(["어르신", esc(b.elderName)]);
+    rows.push([b.type === "hospital" ? "방문자" : "신청자", esc(b.applicantName) + (b.relation ? " (" + esc(b.relation) + ")" : "")]);
+    rows.push(["연락처", esc(b.phone)]);
+    if (b.type === "overnight" && b.returnDate) rows.push(["복귀 예정", fmtDate(b.returnDate)]);
+    if (b.type === "hospital" && b.hospitalName) rows.push(["병원/진료과", esc(b.hospitalName)]);
+    if (b.note) rows.push(["특이사항", esc(b.note)]);
+    return '<div class="sum">' + rows.map(function (r) {
+      return "<div><span>" + r[0] + "</span><b>" + r[1] + "</b></div>";
+    }).join("") + "</div>";
+  }
+
+  function showSuccess(b, offline) {
+    if (typeof gtag === "function") {
+      gtag("event", "reservation_submit", { reservation_type: b.type || "visit", offline: !!offline });
+    }
+    openSheet(
+      '<div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L20 7"/></svg></div>' +
+      "<h3>예약 신청이 접수되었습니다</h3>" +
+      '<p class="msg">접수번호 <b>' + esc(b.id) + "</b><br>요양원 확인 후 <b>확정</b>으로 변경됩니다.<br>" +
+      (offline ? '<span style="color:#8A6200;font-size:12.5px">※ 서버 연결이 지연되어 이 기기에 저장했고, 연결되면 자동으로 전송됩니다.</span><br>' : "") +
+      "문의 " + FACILITY.tel + "</p>" +
+      summaryHTML(b) +
+      '<div class="btns"><button class="btn btn-line" type="button" id="okBtn">새 예약</button>' +
+      '<button class="btn btn-primary" type="button" id="goMine">내 예약 확인</button></div>'
+    );
+    $("#sheet").dataset.dismissible = "1";
+    $("#okBtn").addEventListener("click", closeSheet);
+    $("#goMine").addEventListener("click", function () {
+      closeSheet();
+      $("#mineName").value = b.elderName;
+      $("#minePhone").value = b.phone;
+      setView("mine");
+      mineSearch();
+    });
+  }
+
+  /* =====================================================================
+     내 예약 확인
+     ===================================================================== */
+  $("#mineForm").addEventListener("submit", function (e) { e.preventDefault(); mineSearch(); });
+
+  function mineSearch() {
+    var name = $("#mineName").value.trim();
+    var phone = $("#minePhone").value.trim();
+    var ok = true;
+    setInvalid("#mElder", false); setInvalid("#mPhone", false);
+    if (!name) { setInvalid("#mElder", true); ok = false; }
+    if (!validPhone(phone)) { setInvalid("#mPhone", true); ok = false; }
+    if (!ok) return;
+    state.lastLookup = { name: name, phone: phone };
+    try { localStorage.setItem(LOOKUP_KEY, JSON.stringify(state.lastLookup)); } catch (e) {}
+    renderMine(true);
+  }
+
+  function mineBookings() {
+    if (!state.lastLookup) return [];
+    var nm = state.lastLookup.name.trim();
+    var ph = digits(state.lastLookup.phone);
+    return bookings.filter(function (b) {
+      return b.elderName.trim() === nm && digits(b.phone) === ph;
+    }).sort(function (a, b) {
+      return (a.date + a.time) < (b.date + b.time) ? 1 : -1;
+    });
+  }
+
+  function renderMine() {
+    var box = $("#mineResults");
+    if (!box) return;
+    if (!state.lastLookup) {
+      box.innerHTML = '<div class="empty"><span class="big">🗂</span>조회하시면 예약 내역이 표시됩니다.</div>';
+      var lk = null;
+      try { lk = safeJSON(localStorage.getItem(LOOKUP_KEY), null); } catch (e) {}
+      if (lk && lk.name) {
+        $("#mineName").value = lk.name;
+        $("#minePhone").value = formatPhone(lk.phone);
+        state.lastLookup = lk;
+        renderMine(true);
+      }
+      return;
+    }
+    var list = mineBookings();
+    if (!list.length) {
+      box.innerHTML = '<div class="empty"><span class="big">🔍</span>입력하신 정보로 등록된 예약이 없습니다.<br><span class="tiny">성함과 연락처를 다시 확인해 주세요.</span></div>';
+      return;
+    }
+    box.innerHTML = '<div class="section-head"><h2>조회 결과</h2><span class="count">' + list.length + "건</span></div>" +
+      list.map(function (b) {
+        var canCancel = b.status !== "canceled" && b.date >= todayStr();
+        return '<div class="bk ' + esc(b.status) + '">' +
+          '<div class="bk-top">' +
+          '<span class="badge type">' + TYPES[b.type].label + "</span>" +
+          '<span class="badge st ' + esc(b.status) + '">' + STATUS[b.status].label + "</span>" +
+          '<span class="bk-when">' + fmtDateShort(b.date) + " " + b.time + "</span></div>" +
+          '<div class="bk-name">' + esc(b.elderName) + "</div>" +
+          '<div class="bk-meta">' + (b.type === "hospital" ? "방문자" : "신청자") + " " + esc(b.applicantName) +
+          (b.relation ? " · " + esc(b.relation) : "") + "<br>" + esc(b.phone) +
+          (b.type === "overnight" && b.returnDate ? "<br>복귀 예정 " + fmtDate(b.returnDate) : "") +
+          (b.type === "hospital" && b.hospitalName ? "<br>" + esc(b.hospitalName) : "") +
+          (b.note ? "<br>특이사항: " + esc(b.note) : "") +
+          '<br><span class="tiny">접수번호 ' + esc(b.id) + "</span></div>" +
+          (canCancel ? '<div class="bk-actions">' +
+            '<button class="btn btn-line btn-sm" type="button" data-edit="' + esc(b.id) + '">예약 변경</button>' +
+            '<button class="btn btn-danger btn-sm" type="button" data-cancel="' + esc(b.id) + '">예약 취소</button></div>' : "") +
+          "</div>";
+      }).join("");
+    $$("#mineResults [data-cancel]").forEach(function (btn) {
+      btn.addEventListener("click", function () { askCancel(btn.dataset.cancel, true); });
+    });
+    $$("#mineResults [data-edit]").forEach(function (btn) {
+      btn.addEventListener("click", function () { openEdit(btn.dataset.edit); });
+    });
+  }
+
+  function askCancel(id, fromMine) {
+    var b = bookings.filter(function (x) { return x.id === id; })[0];
+    if (!b) return;
+    openSheet(
+      "<h3>예약을 취소할까요?</h3>" +
+      '<p class="msg">' + TYPES[b.type].label + " · " + fmtDate(b.date) + " " + b.time + "<br>" + esc(b.elderName) + " 어르신</p>" +
+      '<div class="btns"><button class="btn btn-line" type="button" id="noBtn">그대로 두기</button>' +
+      '<button class="btn btn-gold" type="button" id="yesBtn">예약 취소</button></div>'
+    );
+    $("#sheet").dataset.dismissible = "1";
+    $("#noBtn").addEventListener("click", closeSheet);
+    $("#yesBtn").addEventListener("click", function () {
+      updateStatus(id, "canceled").then(function () {
+        closeSheet();
+        toast("예약이 취소되었습니다.");
+        if (state.view === "mine") renderMine();
+        if (state.view === "admin") renderAdmin();
+        renderSlots();
+        renderCalendar();
+      });
+    });
+  }
+
+  /* =====================================================================
+     예약 변경 (2026-12-04)
+     · Apps Script v3에는 수정 action이 없어, 새 예약 create 로 저장을 확인한 뒤
+       기존 예약을 status=canceled 로 마감합니다. (새 예약이 실패하면 기존 예약은 그대로)
+     · 같은 시간대·같은 연락처로 옮기는 경우, 서버의 중복·정원 검사에 '기존 예약 자신'이
+       걸리므로 그때만 기존 예약을 먼저 취소하고, 새 예약 저장이 실패하면 상태를 되돌립니다.
+     ===================================================================== */
+  var editCtx = null;
+
+  function openEdit(id) {
+    var b = null;
+    for (var i = 0; i < bookings.length; i++) if (bookings[i].id === id) b = bookings[i];
+    if (!b) return;
+
+    editCtx = { old: b, ed: { type: b.type, date: b.date, time: b.time } };
+
+    var typeOpts = ["visit", "outing", "overnight", "hospital"].map(function (t) {
+      return '<option value="' + t + '"' + (t === b.type ? " selected" : "") + ">" + TYPES[t].label + "</option>";
+    }).join("");
+    var relOpts = ["", "보호자(자녀)", "배우자", "형제·자매", "며느리·사위", "손자·손녀", "친척", "지인"].map(function (r) {
+      return '<option value="' + esc(r) + '"' + (r === b.relation ? " selected" : "") + ">" + (r || "선택") + "</option>";
+    }).join("");
+
+    openSheet(
+      "<h3>예약 변경</h3>" +
+      '<p class="msg">' + esc(b.elderName) + " 어르신 · 접수번호 <b>" + esc(b.id) + "</b><br>" +
+      '<span class="tiny">변경하면 기존 예약은 취소되고, 새 예약은 요양원 확인 후 확정됩니다.</span></p>' +
+      '<div class="field"><label for="edType">예약 유형</label><select id="edType">' + typeOpts + "</select></div>" +
+      '<div class="field"><label for="edDate">날짜</label><input type="date" id="edDate" value="' + esc(b.date) + '"></div>' +
+      '<div class="field"><label for="edHospTime">시간</label>' +
+        '<div class="slot-pick" id="edSlots"></div>' +
+        '<p class="tiny" id="edSlotHint" hidden style="margin:6px 0 0;color:#8a5a0e"></p>' +
+        '<input type="time" id="edHospTime" step="600" hidden></div>' +
+      '<div class="field-row">' +
+        '<div class="field"><label for="edApplicant">신청자 성함</label>' +
+        '<input type="text" id="edApplicant" maxlength="20" autocomplete="off" value="' + esc(b.applicantName) + '"></div>' +
+        '<div class="field" id="edRelationField"><label for="edRelation">관계</label><select id="edRelation">' + relOpts + "</select></div>" +
+      "</div>" +
+      '<div class="field"><label for="edPhone">연락처</label>' +
+      '<input type="tel" id="edPhone" inputmode="numeric" autocomplete="tel" maxlength="13" value="' + esc(b.phone) + '"></div>' +
+      '<div class="field" id="edReturnField" hidden><label for="edReturnDate">복귀 예정일</label>' +
+      '<input type="date" id="edReturnDate" value="' + esc(b.returnDate || "") + '"></div>' +
+      '<div class="field" id="edHospitalField" hidden><label for="edHospitalName">병원명 / 진료과</label>' +
+      '<input type="text" id="edHospitalName" maxlength="60" autocomplete="off" value="' + esc(b.hospitalName || "") + '"></div>' +
+      '<div class="field"><label for="edNote">특이사항</label>' +
+      '<textarea id="edNote" maxlength="300">' + esc(b.note || "") + "</textarea></div>" +
+      '<div class="btns"><button class="btn btn-line" type="button" id="edClose">닫기</button>' +
+      '<button class="btn btn-primary" type="button" id="edSave">변경 저장</button></div>'
+    );
+    $("#sheet").dataset.dismissible = "1";
+
+    $("#edClose").addEventListener("click", closeSheet);
+    $("#edType").addEventListener("change", function () {
+      var ed = editCtx.ed;
+      ed.type = this.value;
+      if (ed.type !== "hospital" && CONFIG.slots.indexOf(ed.time) === -1) ed.time = null;
+      syncEditFields();
+      drawEditSlots();
+    });
+    $("#edDate").addEventListener("change", function () {
+      var ed = editCtx.ed;
+      ed.date = this.value;
+      if (ed.time && !canBook(ed.date, ed.time, ed.type, editCtx.old.id).ok) ed.time = null;
+      syncEditFields();
+      drawEditSlots();
+    });
+    $("#edHospTime").addEventListener("input", function () { editCtx.ed.time = this.value; });
+    $("#edPhone").addEventListener("input", function () { this.value = formatPhone(this.value); });
+    $("#edSave").addEventListener("click", saveEdit);
+
+    syncEditFields();
+    drawEditSlots();
+  }
+
+  function syncEditFields() {
+    if (!editCtx) return;
+    var ed = editCtx.ed;
+    var isHosp = ed.type === "hospital";
+    $("#edRelationField").hidden = isHosp;
+    $("#edReturnField").hidden = ed.type !== "overnight";
+    $("#edHospitalField").hidden = !isHosp;
+    $("#edSlots").hidden = isHosp;
+    $("#edHospTime").hidden = !isHosp;
+    if (isHosp) $("#edHospTime").value = ed.time || "";
+    var dateEl = $("#edDate");
+    if (dateEl) {
+      dateEl.min = ed.type === "visit" ? addDays(todayStr(), 1) : todayStr();
+      dateEl.max = windowEnd();
+    }
+    var rd = $("#edReturnDate");
+    if (rd) rd.min = addDays(ed.date || todayStr(), 1);
+  }
+
+  function drawEditSlots() {
+    if (!editCtx) return;
+    var ed = editCtx.ed, old = editCtx.old;
+    var box = $("#edSlots");
+    if (!box) return;
+    if (ed.type === "hospital") { box.innerHTML = ""; return; }
+
+    var html = "";
+    var enabledCount = 0;
+    CONFIG.slots.forEach(function (time) {
+      var chk = canBook(ed.date, time, ed.type, old.id);
+      var reason = String(chk.reason || "");
+      var used = slotCount(ed.date, time, old.id);
+      var left = Math.max(0, settings.slotCapacity - used);
+      var disabled = !chk.ok;
+      if (!disabled) enabledCount++;
+      var label;
+      if (disabled) {
+        if (reason.indexOf("월·화·수") !== -1) label = "오전 불가";
+        else if (reason.indexOf("정원") !== -1 || reason.indexOf("모두 찼") !== -1) label = "마감";
+        else if (reason.indexOf("지난") !== -1) label = "지난 시간";
+        else if (reason.indexOf("최소 하루 전") !== -1) label = "내일부터";
+        else label = "선택 불가";
+      } else if (ed.type === "visit") {
+        label = left > 0 ? "잔여 " + left + "팀" : "마감";
+      } else {
+        label = "선택 가능";
+      }
+      html += '<button type="button" data-time="' + time + '"' +
+        (ed.time === time ? ' class="on"' : "") + (disabled ? " disabled" : "") + ">" +
+        time + "<small>" + label + "</small></button>";
+    });
+    box.innerHTML = html;
+    var hint = $("#edSlotHint");
+    if (hint) {
+      if (!enabledCount) {
+        hint.hidden = false;
+        hint.textContent = (ed.type === "visit" && ed.date <= todayStr())
+          ? "오늘 면회는 시간을 바꿀 수 없습니다. 날짜를 내일 이후로 바꾸거나, 예약 취소를 이용해 주세요."
+          : "선택한 날짜에 고를 수 있는 시간이 없습니다. 날짜를 바꿔 주세요.";
+      } else {
+        hint.hidden = true;
+        hint.textContent = "";
+      }
+    }
+    $$("#edSlots button").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        editCtx.ed.time = btn.dataset.time;
+        drawEditSlots();
+      });
+    });
+  }
+
+  function errMsg(err) { return String((err && err.message) || err || "알 수 없는 오류"); }
+
+  /* 서버 상태 변경 — 실패하면 reject (기존 updateStatus는 실패를 삼키므로 변경용으로 따로 사용) */
+  function pushStatus(id, status) {
+    return postRemote({ action: "status", id: id, status: status }).then(function (res) {
+      if (res && res.booking) {
+        var nb = normalize(res.booking); nb.server = true; nb.pending = false;
+        replaceBooking(id, nb); saveBookings();
+      }
+      return res;
+    });
+  }
+  /* 서버 예약 생성 — 실패하면 reject */
+  function pushCreate(rec) {
+    return postRemote({ action: "create", booking: rec }).then(function (res) {
+      if (!res || !res.booking) throw new Error("저장 응답을 받지 못했습니다.");
+      var nb = normalize(res.booking); nb.server = true; nb.pending = false;
+      return nb;
+    });
+  }
+
+  function saveEdit() {
+    if (!editCtx) return;
+    var b = editCtx.old, ed = editCtx.ed;
+    if (!ed.date || !ed.time) { toast("날짜와 시간을 선택해 주세요.", true); return; }
+
+    var applicantName = $("#edApplicant").value.trim();
+    var phone = $("#edPhone").value.trim();
+    var relation = ed.type === "hospital" ? "" : $("#edRelation").value;
+    var note = $("#edNote").value.trim();
+    var returnDate = ed.type === "overnight" ? $("#edReturnDate").value : "";
+    var hospitalName = ed.type === "hospital" ? $("#edHospitalName").value.trim() : "";
+
+    if (hasUnsafeText(applicantName) || hasUnsafeText(note) || hasUnsafeText(hospitalName)) {
+      toast("사용할 수 없는 문자(< > { } 등)가 있습니다. 내용을 지우고 다시 입력해 주세요.", true);
+      return;
+    }
+    if (!applicantName) { toast("신청자 성함을 입력해 주세요.", true); return; }
+    if (ed.type !== "hospital" && !relation) { toast("관계를 선택해 주세요.", true); return; }
+    if (!validPhone(phone)) { toast("연락처를 정확히 입력해 주세요. (예: 010-1234-5678)", true); return; }
+    if (ed.type === "overnight" && (!returnDate || returnDate <= ed.date)) {
+      toast("복귀 예정일을 외출일 다음 날 이후로 선택해 주세요.", true);
+      return;
+    }
+    var chk = canBook(ed.date, ed.time, ed.type, b.id);
+    if (!chk.ok) { toast(chk.reason, true); drawEditSlots(); return; }
+
+    var changed = !(ed.type === b.type && ed.date === b.date && ed.time === b.time &&
+      applicantName === b.applicantName && formatPhone(phone) === b.phone &&
+      relation === b.relation && note === (b.note || "") &&
+      returnDate === (b.returnDate || "") && hospitalName === (b.hospitalName || ""));
+    if (!changed) { closeSheet(); toast("변경된 내용이 없습니다."); return; }
+
+    var nowIso = new Date().toISOString();
+    var data = {
+      type: ed.type, date: ed.date, time: ed.time,
+      applicantName: sanitizeText(applicantName, 40),
+      phone: formatPhone(phone),
+      relation: sanitizeText(relation, 20),
+      note: sanitizeText(note, 300),
+      returnDate: returnDate,
+      hospitalName: sanitizeText(hospitalName, 60)
+    };
+    var btn = $("#edSave");
+
+    /* 1) 서버 연동이 없는 기기: 이 기기에 저장된 예약을 그대로 고칩니다. (접수번호 유지) */
+    if (!settings.webAppUrl) {
+      for (var k in data) b[k] = data[k];
+      b.updatedAt = nowIso;
+      saveBookings();
+      closeSheet();
+      toast("예약이 변경되었습니다.");
+      editCtx = null;
+      renderMine(); renderSlots(); renderCalendar();
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "변경 중…";
+
+    var rec = normalize({
+      id: makeId(), type: data.type, date: data.date, time: data.time,
+      elderName: b.elderName, applicantName: data.applicantName, phone: data.phone,
+      relation: data.relation, note: data.note, returnDate: data.returnDate,
+      hospitalName: data.hospitalName, status: "pending",
+      createdAt: nowIso, updatedAt: nowIso, pending: false, server: false
+    });
+
+    var sameSlotKey = rec.date === b.date && rec.time === b.time && rec.type === b.type;
+    var dedupSame = sameSlotKey && digits(rec.phone) === digits(b.phone);
+    var okWithOld = canBook(rec.date, rec.time, rec.type).ok;
+    var okWithoutOld = canBook(rec.date, rec.time, rec.type, b.id).ok;
+    var cancelFirst = dedupSame || (!okWithOld && okWithoutOld);
+
+    var oldStatus = b.status;
+    var canceled = false, created = null;
+    var chain;
+
+    if (cancelFirst) {
+      chain = pushStatus(b.id, "canceled").then(function () {
+        canceled = true;
+        return pushCreate(rec);
+      });
+    } else {
+      chain = pushCreate(rec).then(function (nb) {
+        created = nb;
+        return pushStatus(b.id, "canceled");
+      });
+    }
+
+    chain.then(function (res) {
+      if (!created) created = res;
+      finishEdit(b, created, false);
+    }).catch(function (err) {
+      btn.disabled = false;
+      btn.textContent = "변경 저장";
+      if (created) { finishEdit(b, created, true); return; }         // 새 예약은 접수, 기존 취소만 실패
+      if (canceled) {                                                // 기존 취소만 된 상태 → 되돌리기
+        pushStatus(b.id, oldStatus).then(function () {
+          toast("예약을 변경하지 못했습니다. " + errMsg(err), true);
+        }, function () {
+          toast("기존 예약 취소를 되돌리지 못했습니다. 요양원(031-352-1212)에 꼭 알려 주세요.", true);
+        });
+        return;
+      }
+      toast("예약을 변경하지 못했습니다. " + errMsg(err), true);
+    });
+  }
+
+  function finishEdit(old, created, cancelFailed) {
+    closeSheet();
+    editCtx = null;
+    replaceBooking(created.id, created);
+    if (!cancelFailed) {
+      for (var i = 0; i < bookings.length; i++) {
+        if (bookings[i].id === old.id) {
+          bookings[i].status = "canceled";
+          bookings[i].updatedAt = new Date().toISOString();
+        }
+      }
+    }
+    saveBookings();
+    renderMine(); renderSlots(); renderCalendar();
+    if (state.view === "admin") renderAdmin();
+    toast(cancelFailed
+      ? "새 예약이 접수되었습니다. 기존 예약 취소는 전달되지 않았으니 요양원(031-352-1212)에 알려 주세요."
+      : "예약이 변경되었습니다. 요양원 확인 후 확정됩니다.", !!cancelFailed);
+  }
+
+  /* =====================================================================
+     상태 변경
+     ===================================================================== */
+  function updateStatus(id, status) {
+    var b = null;
+    for (var i = 0; i < bookings.length; i++) if (bookings[i].id === id) b = bookings[i];
+    if (!b) return Promise.resolve();
+    b.status = status;
+    b.updatedAt = new Date().toISOString();
+    saveBookings();
+    renderAdmin();
+    if (!settings.webAppUrl) return Promise.resolve({ ok: true, local: true });
+    return postRemote({ action: "status", id: id, status: status }).then(function (res) {
+      if (res && res.booking) {
+        var nb = normalize(res.booking); nb.server = true; nb.pending = false;
+        replaceBooking(id, nb); saveBookings(); renderAdmin();
+      }
+      return res;
+    }).catch(function (err) {
+      b.pending = true; saveBookings();
+      setSyncState("상태 변경 전송 실패 · 연결되면 재전송 (" + (err.message || err) + ")", "err");
+      return { ok: false, error: String(err.message || err) };
+    });
+  }
+
+  /* =====================================================================
+     관리자
+     ===================================================================== */
+  function isAdminAuthed() {
+    try { return localStorage.getItem(SESSION_KEY) === "1"; } catch (e) { return state.adminAuthed; }
+  }
+  function setAdminAuthed(on) {
+    state.adminAuthed = on;
+    try { on ? localStorage.setItem(SESSION_KEY, "1") : localStorage.removeItem(SESSION_KEY); } catch (e) {}
+  }
+
+  /* 관리자 접속 시도 기록 — 성공·실패 모두 웹앱으로 전송 (비밀번호 평문은 보내지 않음) */
+  function logAdminAccess(success, extra) {
+    if (!settings.webAppUrl) return;
+    var ex = extra || {};
+    var payload = {
+      action: "adminAccessLog",
+      success: !!success,
+      locked: !!ex.locked,
+      failedAttempts: Number(ex.fails) || 0,
+      lockSeconds: Number(ex.remaining) || 0,
+      facility: FACILITY.name,
+      at: new Date().toISOString(),
+      userAgent: String(navigator.userAgent || "").slice(0, 400),
+      platform: (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || ""
+    };
+    try {
+      fetch(settings.webAppUrl, {
+        method: "POST",
+        mode: "cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+        keepalive: true
+      }).catch(function () { /* 알림 전송 실패는 화면 동작에 영향 없음 */ });
+    } catch (e) {}
+  }
+
+  $("#gateForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var left = adminLockLeftMs();
+    if (left > 0) {
+      renderGateLock();
+      toast("로그인이 잠겼습니다. " + fmtLeft(left) + " 후 다시 시도해 주세요.", true);
+      return;
+    }
+    var pw = $("#adminPw").value.trim();
+    if (pw && pw === String(settings.adminPassword)) {
+      setInvalid("#gPw", false);
+      saveAdminLock(0, 0);
+      setAdminAuthed(true);
+      $("#adminPw").value = "";
+      renderAdmin();
+      renderGateLock();
+      toast("관리자 화면입니다.");
+      logAdminAccess(true);
+    } else {
+      setInvalid("#gPw", true);
+      $("#adminPw").select();
+      if (!pw) { renderGateLock(); return; }   // 빈 입력은 실패 횟수에 넣지 않음
+      var fail = recordAdminFail();
+      logAdminAccess(false, { locked: fail.locked, fails: fail.fails, remaining: fail.locked ? ADMIN_LOCK_MS / 1000 : 0 });
+      renderGateLock();
+      if (fail.locked) toast("비밀번호를 " + ADMIN_MAX_FAILS + "회 잘못 입력해 " + (ADMIN_LOCK_MS / 60000) + "분 동안 로그인이 잠깁니다.", true);
+    }
+  });
+  $("#adminLogout").addEventListener("click", function () {
+    setAdminAuthed(false);
+    renderAdmin();
+    toast("로그아웃했습니다.");
+  });
+
+  $("#setToggle").addEventListener("click", function () {
+    var body = $("#setBody");
+    body.hidden = !body.hidden;
+    $("#setToggle").textContent = body.hidden ? "변경" : "닫기";
+    if (!body.hidden) {
+      $("#capInput").value = settings.slotCapacity;
+      $("#pwInput").value = settings.adminPassword;
+    }
+  });
+
+  $("#setSave").addEventListener("click", function () {
+    var cap = Number($("#capInput").value);
+    var pw = $("#pwInput").value.trim();
+    if (!(cap >= 1 && cap <= 10)) { toast("정원은 1~10 사이로 입력해 주세요.", true); return; }
+    if (!pw) { toast("관리자 비밀번호를 입력해 주세요.", true); return; }
+    settings.slotCapacity = Math.round(cap);
+    settings.adminPassword = pw;
+    saveSettings();
+    toast("저장했습니다. 면회 시간당 정원 " + settings.slotCapacity + "팀");
+    $("#setBody").hidden = true;
+    $("#setToggle").textContent = "변경";
+    renderAdmin();
+    if (state.view === "book") renderSlots();
+  });
+
+  $("#syncToggle").addEventListener("click", function () {
+    var body = $("#syncBody");
+    body.hidden = !body.hidden;
+    $("#syncToggle").textContent = body.hidden ? "설정 열기" : "설정 닫기";
+    if (!body.hidden) $("#webAppUrl").value = settings.webAppUrl || "";
+  });
+
+  $("#saveUrlBtn").addEventListener("click", function () {
+    var url = $("#webAppUrl").value.trim();
+    if (url && !/^https:\/\/(script\.google\.com|script\.googleusercontent\.com)\//.test(url)) {
+      toast("Apps Script 웹 앱 URL(https://script.google.com/…)을 넣어 주세요.", true);
+      return;
+    }
+    settings.webAppUrl = url;
+    saveSettings();
+    setSyncState(url ? "주소가 저장되었습니다. ‘연결 테스트’를 눌러 확인하세요." : "연동 해제 · 이 기기에 저장 중", url ? "busy" : "");
+    toast(url ? "구글 시트 주소를 저장했습니다." : "연동을 해제했습니다.");
+  });
+
+  $("#testUrlBtn").addEventListener("click", function () {
+    if (!settings.webAppUrl) { toast("먼저 웹 앱 URL을 저장해 주세요.", true); return; }
+    setSyncState("연결 확인 중…", "busy");
+    apiList().then(function (list) {
+      setSyncState("연결 성공 · 시트 예약 " + list.length + "건", "ok");
+      toast("연결에 성공했습니다.");
+    }).catch(function (err) {
+      setSyncState("연결 실패 · " + (err.message || err), "err");
+      toast("연결에 실패했습니다. 배포 설정(액세스: 모든 사용자)을 확인해 주세요.", true);
+    });
+  });
+
+  $("#pullBtn").addEventListener("click", function () { syncFromServer(true); });
+
+  function setSyncState(text, kind) {
+    var t = $("#syncStateText"), d = $("#syncState .dot");
+    if (!t) return;
+    t.textContent = text;
+    if (d) d.className = "dot" + (kind ? " " + kind : "");
+  }
+
+  function renderAdmin() {
+    var gate = $("#adminGate"), panel = $("#adminPanel");
+    if (!gate || !panel) return;
+    var authed = state.adminAuthed || isAdminAuthed();
+    gate.hidden = authed;
+    panel.hidden = !authed;
+    if (!authed) return;
+
+    // 통계
+    var active = activeBookings();
+    $("#stAll").textContent = active.length;
+    $("#stToday").textContent = active.filter(function (b) { return b.date === todayStr(); }).length;
+    $("#stPending").textContent = bookings.filter(function (b) { return b.status === "pending"; }).length;
+    $("#stConfirmed").textContent = bookings.filter(function (b) { return b.status === "confirmed"; }).length;
+
+    $("#webAppUrl").value = settings.webAppUrl || "";
+    if (!settings.webAppUrl) setSyncState("연동되지 않음 · 이 기기에 저장 중", "");
+
+    var f = state.filters;
+    $("#filterDate").value = f.date;
+    $("#filterType").value = f.type;
+    $("#filterStatus").value = f.status;
+
+    var list = bookings.slice().filter(function (b) {
+      if (f.date && b.date !== f.date) return false;
+      if (f.type && b.type !== f.type) return false;
+      if (f.status && b.status !== f.status) return false;
+      return true;
+    }).sort(function (a, b) {
+      var ka = a.date + " " + a.time, kb = b.date + " " + b.time;
+      return ka < kb ? 1 : (ka > kb ? -1 : 0);
+    });
+
+    var box = $("#adminList");
+    if (!list.length) {
+      box.innerHTML = '<div class="empty"><span class="big">📋</span>조건에 맞는 예약이 없습니다.</div>';
+      return;
+    }
+    box.innerHTML = list.map(function (b) {
+      var acts = [];
+      if (b.status !== "confirmed") acts.push('<button class="btn btn-line btn-sm" data-act="confirmed" data-id="' + esc(b.id) + '">확정</button>');
+      if (b.status !== "pending") acts.push('<button class="btn btn-line btn-sm" data-act="pending" data-id="' + esc(b.id) + '">대기로</button>');
+      if (b.status !== "canceled") acts.push('<button class="btn btn-danger btn-sm" data-act="canceled" data-id="' + esc(b.id) + '">취소</button>');
+      return '<div class="adm-row ' + esc(b.status) + '">' +
+        '<div class="adm-head">' +
+        '<span class="badge type">' + TYPES[b.type].label + "</span>" +
+        '<span class="badge st ' + esc(b.status) + '">' + STATUS[b.status].label + "</span>" +
+        (b.pending ? '<span class="badge st" style="background:#FFF7E0;color:#8A6200">전송 대기</span>' : "") +
+        '<span class="adm-date" style="margin-left:auto">' + fmtDate(b.date) + "</span></div>" +
+        '<div class="adm-line"><span class="adm-time">' + esc(b.time) + "</span> · <b>" + esc(b.elderName) + "</b> 어르신</div>" +
+        '<div class="adm-line">' + (b.type === "hospital" ? "방문자" : "신청자") + " <b>" + esc(b.applicantName) + "</b>" +
+        (b.relation ? " · " + esc(b.relation) : "") + " · " + esc(b.phone) + "</div>" +
+        (b.type === "overnight" && b.returnDate ? '<div class="adm-line">복귀 예정 <b>' + fmtDate(b.returnDate) + "</b></div>" : "") +
+        (b.type === "hospital" && b.hospitalName ? '<div class="adm-line">병원/진료과 <b>' + esc(b.hospitalName) + "</b></div>" : "") +
+        (b.note ? '<div class="adm-line">특이사항 ' + esc(b.note) + "</div>" : "") +
+        '<div class="adm-line tiny" style="color:#7C849D">접수 ' + esc(b.id) + " · " + fmtTime(b.createdAt) + "</div>" +
+        '<div class="adm-actions">' + acts.join("") + "</div></div>";
+    }).join("");
+
+    $$("#adminList [data-act]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.dataset.id, act = btn.dataset.act;
+        if (act === "canceled") {
+          askCancel(id, false);
+        } else {
+          updateStatus(id, act);
+          toast(act === "confirmed" ? "확정으로 변경했습니다." : "대기로 변경했습니다.");
+        }
+      });
+    });
+  }
+
+  function fmtTime(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    return (d.getMonth() + 1) + "/" + d.getDate() + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+
+  $("#filterDate").addEventListener("change", function () { state.filters.date = this.value; renderAdmin(); });
+  $("#filterType").addEventListener("change", function () { state.filters.type = this.value; renderAdmin(); });
+  $("#filterStatus").addEventListener("change", function () { state.filters.status = this.value; renderAdmin(); });
+  $("#resetFilter").addEventListener("click", function () {
+    state.filters = { date: "", type: "", status: "" };
+    renderAdmin();
+  });
+
+  $("#csvBtn").addEventListener("click", exportCSV);
+
+  function exportCSV() {
+    var f = state.filters;
+    var list = bookings.filter(function (b) {
+      if (f.date && b.date !== f.date) return false;
+      if (f.type && b.type !== f.type) return false;
+      if (f.status && b.status !== f.status) return false;
+      return true;
+    }).sort(function (a, b) { return (a.date + a.time) < (b.date + b.time) ? -1 : 1; });
+
+    if (!list.length) { toast("내보낼 예약이 없습니다.", true); return; }
+
+    var head = ["접수번호", "유형", "날짜", "요일", "시간", "어르신", "신청자/방문자", "관계", "연락처", "복귀예정일", "병원/진료과", "특이사항", "상태", "신청일시"];
+    var rows = list.map(function (b) {
+      return [b.id, TYPES[b.type].label, b.date, DOW[dowOf(b.date)], b.time, b.elderName, b.applicantName,
+        b.relation, b.phone, b.returnDate, b.hospitalName, b.note, STATUS[b.status].label, b.createdAt];
+    });
+    var csv = [head].concat(rows).map(function (r) {
+      return r.map(function (v) {
+        var s = String(v == null ? "" : v).replace(/"/g, '""');
+        return '"' + s + '"';
+      }).join(",");
+    }).join("\r\n");
+
+    var blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "화성플러스요양원_예약_" + todayStr() + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    toast(list.length + "건을 CSV로 내려받았습니다.");
+  }
+
+  $("#seedBtn").addEventListener("click", function () {
+    var t = todayStr();
+    var d1 = addDays(t, 1), d2 = addDays(t, 2), d3 = addDays(t, 3);
+    // 규칙에 맞는 시간 자동 선택
+    function pick(dateStr, type) {
+      var cand = CONFIG.slots.filter(function (s) { return canBook(dateStr, s, type).ok; });
+      return cand.length ? cand[0] : "";
+    }
+    var demos = [
+      { type: "visit", date: d1, elder: "김순자", name: "김영희", rel: "보호자(자녀)", phone: "010-2345-6789", note: "휠체어 사용" },
+      { type: "outing", date: d2, elder: "박정자", name: "박민수", rel: "보호자(자녀)", phone: "010-3456-7890", note: "" },
+      { type: "hospital", date: d3, elder: "이만복", name: "이수진", rel: "", phone: "010-4567-8901", note: "정형외과 진료 동행", hosp: "화성중앙병원 정형외과" }
+    ];
+    var added = 0;
+    demos.forEach(function (d) {
+      var time = d.type === "hospital" ? "10:30" : pick(d.date, d.type);
+      if (!time) return;
+      bookings.push(normalize({
+        id: makeId(), type: d.type, date: d.date, time: time,
+        elderName: d.elder, applicantName: d.name, phone: d.phone, relation: d.rel,
+        note: d.note, hospitalName: d.hosp || "", status: "pending",
+        createdAt: new Date().toISOString()
+      }));
+      added++;
+    });
+    saveBookings();
+    renderAdmin();
+    toast(added + "건의 데모 예약을 넣었습니다.");
+  });
+
+  $("#clearBtn").addEventListener("click", function () {
+    openSheet(
+      "<h3>저장된 예약을 모두 삭제할까요?</h3>" +
+      '<p class="msg">이 브라우저에 저장된 예약 ' + bookings.length + "건이 삭제됩니다.<br>구글 시트에 저장된 예약은 그대로 남습니다.</p>" +
+      '<div class="btns"><button class="btn btn-line" type="button" id="noBtn">취소</button>' +
+      '<button class="btn btn-gold" type="button" id="yesBtn">모두 삭제</button></div>'
+    );
+    $("#sheet").dataset.dismissible = "1";
+    $("#noBtn").addEventListener("click", closeSheet);
+    $("#yesBtn").addEventListener("click", function () {
+      bookings = [];
+      saveBookings();
+      closeSheet();
+      renderAdmin();
+      toast("삭제했습니다.");
+    });
+  });
+
+  /* =====================================================================
+     Google Apps Script 연동
+     ===================================================================== */
+  function apiUrl(withQuery) {
+    if (!settings.webAppUrl) return "";
+    if (!withQuery) return settings.webAppUrl;
+    return settings.webAppUrl + (settings.webAppUrl.indexOf("?") !== -1 ? "&" : "?") + withQuery;
+  }
+
+  function apiList() {
+    if (!settings.webAppUrl) return Promise.reject(new Error("연동 주소가 없습니다."));
+    return fetch(apiUrl("action=list&t=" + Date.now()), { method: "GET", mode: "cors", cache: "no-store" })
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then(function (data) {
+        if (!data || data.ok !== true) throw new Error((data && data.error) || "응답 형식 오류");
+        return (data.bookings || []).map(normalize).filter(Boolean).map(function (b) {
+          b.server = true; b.pending = false; return b;
+        });
+      });
+  }
+
+  function postRemote(payload) {
+    if (!settings.webAppUrl) return Promise.reject(new Error("연동 주소가 없습니다."));
+    // Apps Script는 preflight를 지원하지 않으므로 text/plain 단순 요청으로 전송
+    return fetch(settings.webAppUrl, {
+      method: "POST",
+      mode: "cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function (data) {
+      if (!data || data.ok !== true) throw new Error((data && data.error) || "저장 실패");
+      return data;
+    });
+  }
+
+  function sendRemote(record) {
+    if (!settings.webAppUrl) return Promise.resolve({ ok: true, local: true });
+    return postRemote({ action: "create", booking: record });
+  }
+
+  function syncFromServer(manual) {
+    if (!settings.webAppUrl) { if (manual) toast("먼저 구글 시트 연동 주소를 저장해 주세요.", true); return; }
+    setSyncState("시트에서 가져오는 중…", "busy");
+    apiList().then(function (remote) {
+      var localPending = bookings.filter(function (b) { return b.pending; });
+      bookings = remote.concat(localPending);
+      saveBookings();
+      settings.lastSync = new Date().toISOString();
+      saveSettings();
+      setSyncState("마지막 동기화 " + fmtTime(settings.lastSync) + " · 시트 " + remote.length + "건" +
+        (localPending.length ? " (미전송 " + localPending.length + "건)" : ""), "ok");
+      renderAdmin();
+      renderCalendar();
+      if (manual) toast("시트에서 " + remote.length + "건을 가져왔습니다.");
+      // 미전송 건 재시도
+      flushPending();
+    }).catch(function (err) {
+      setSyncState("가져오기 실패 · " + (err.message || err), "err");
+      if (manual) toast("가져오지 못했습니다. 배포 권한(모든 사용자)을 확인해 주세요.", true);
+    });
+  }
+
+  function flushPending() {
+    if (!settings.webAppUrl) return;
+    var pend = bookings.filter(function (b) { return b.pending; });
+    if (!pend.length) return;
+    var chain = Promise.resolve();
+    pend.forEach(function (b) {
+      chain = chain.then(function () {
+        return postRemote({ action: "create", booking: b }).then(function (res) {
+          b.pending = false;
+          if (res && res.booking) {
+            var nb = normalize(res.booking); nb.server = true; nb.pending = false;
+            replaceBooking(b.id, nb);
+          }
+          saveBookings();
+        }).catch(function () { /* 다음에 재시도 */ });
+      });
+    });
+    chain.then(function () { renderAdmin(); });
+  }
+
+  /* =====================================================================
+     PWA manifest (단일 파일)
+     ===================================================================== */
+  /* 문의 전화 버튼: 09:00~18:00만 활성화 */
+  function isCallHours() {
+    var h = new Date().getHours();
+    return h >= 9 && h < 18;
+  }
+  function updateCallBtn() {
+    var btn = $("#callBtn");
+    if (!btn) return;
+    if (isCallHours()) {
+      btn.classList.remove("is-disabled");
+      btn.setAttribute("href", "tel:0313521212");
+      btn.removeAttribute("aria-disabled");
+    } else {
+      btn.classList.add("is-disabled");
+      btn.setAttribute("href", "#call-closed");
+      btn.setAttribute("aria-disabled", "true");
+    }
+  }
+  var callBtnEl = $("#callBtn");
+  if (callBtnEl) {
+    callBtnEl.addEventListener("click", function (e) {
+      if (!isCallHours()) {
+        e.preventDefault();
+        toast("전화 문의는 09:00~18:00에만 연결됩니다.", true);
+      }
+    });
+    updateCallBtn();
+    setInterval(updateCallBtn, 60000);
+  }
+
+  /* =====================================================================
+     초기 실행
+     ===================================================================== */
+  function makeId() {
+    var d = new Date();
+    var base = String(d.getFullYear()).slice(2) + pad(d.getMonth() + 1) + pad(d.getDate());
+    var r = Math.floor(Math.random() * 9000) + 1000;
+    return "HP" + base + "-" + r;
+  }
+
+  function init() {
+    setView("book");
+    renderGateLock();
+    // 마지막 조회 정보 복원
+    try {
+      var lk = safeJSON(localStorage.getItem(LOOKUP_KEY), null);
+      if (lk && lk.name) state.lastLookup = lk;
+    } catch (e) {}
+    updateStepper();
+    renderMine();
+    if (settings.webAppUrl) {
+      setSyncState("연동 주소 확인 중…", "busy");
+      setTimeout(function () { syncFromServer(false); }, 400);
+    }
+    // 앱이 열려 있는 동안 주기적으로 미전송 건 재시도
+    setInterval(function () {
+      if (settings.webAppUrl && bookings.some(function (b) { return b.pending; })) flushPending();
+    }, 60000);
+  }
+
+  init();
+
+  // 테스트/디버깅용 (콘솔에서 확인 가능)
+  window.BIBONG = {
+    state: state,
+    get bookings() { return bookings; },
+    get settings() { return settings; },
+    canBook: canBook,
+    dayCount: dayCount,
+    slotCount: slotCount,
+    addDemo: function (o) { bookings.push(normalize(o)); saveBookings(); },
+    reset: function () { bookings = []; saveBookings(); }
+  };
+})();
+</script>
+<script>
+(function(){
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function(reg){
+        if (reg && reg.update) reg.update();
+      }).catch(function(){});
+    });
+  }
+  var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (isStandalone) return;
+  var deferredPrompt = null;
+  var banner = null;
+  function pwaToast(msg) {
+    var t = document.getElementById('toast');
+    if (t) {
+      t.textContent = msg;
+      t.className = 'show';
+      clearTimeout(pwaToast._tm);
+      pwaToast._tm = setTimeout(function(){ t.className = ''; }, 2500);
+    } else {
+      alert(msg);
+    }
+  }
+  function showIosGuideModal() {
+    var old = document.getElementById('iosGuideModal');
+    if (old) old.remove();
+    var ov = document.createElement('div');
+    ov.id = 'iosGuideModal';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.52);display:flex;align-items:flex-end;justify-content:center;padding:16px';
+    ov.innerHTML =
+      '<div style="width:100%;max-width:440px;background:#fff;border-radius:20px;padding:20px 18px;box-shadow:0 12px 32px rgba(0,0,0,.22);color:#141A45;font-size:14px;line-height:1.55">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">' +
+      '<b style="font-size:16px;color:#1B2A8B">아이폰(Safari) 홈 화면 추가 방법</b>' +
+      '<button type="button" id="iosGuideClose" style="border:0;background:#EBEFF9;color:#1B2A8B;border-radius:8px;padding:5px 10px;font-weight:700;font-size:12px">닫기</button>' +
+      '</div>' +
+      '<p style="margin:0 0 12px;font-size:13px;color:#59607F">아이폰은 앱스토어가 아닌 <b>Safari</b>에서 아래 3단계로 바로 앱처럼 설치할 수 있습니다.</p>' +
+      '<ol style="margin:0 0 14px;padding-left:20px;display:grid;gap:8px">' +
+      '<li>화면 아래(또는 위) <b>공유(□↑)</b> 버튼을 누릅니다.<br><span style="font-size:12px;color:#59607F">※ 안 보이면 <b>···</b> 메뉴를 눌러 보세요.</span></li>' +
+      '<li>메뉴를 아래로 내려 <b>「홈 화면에 추가」</b>를 선택합니다.</li>' +
+      '<li>우측 상단 <b>「추가」</b>를 누르면 <b>면회예약 보호자용</b> 아이콘이 생깁니다.</li>' +
+      '</ol>' +
+      '<button type="button" id="iosGuideOk" style="width:100%;height:42px;border:0;border-radius:12px;background:#1B2A8B;color:#fff;font-weight:800;font-size:14px">확인했어요</button>' +
+      '</div>';
+    document.body.appendChild(ov);
+    function close() { ov.remove(); }
+    ov.addEventListener('click', function(e){ if (e.target === ov) close(); });
+    document.getElementById('iosGuideClose').addEventListener('click', close);
+    document.getElementById('iosGuideOk').addEventListener('click', close);
+  }
+  function showInstallBanner(isIOS) {
+    if (banner || sessionStorage.getItem('hpblue_pwa_dismissed')) return;
+    banner = document.createElement('div');
+    banner.style.cssText = 'position:fixed;left:12px;right:12px;bottom:14px;z-index:9999;background:#1B2A8B;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:inherit;font-size:13px;line-height:1.4';
+    var msg = document.createElement('div');
+    msg.innerHTML = isIOS
+      ? '<b>아이폰 예약 앱 설치</b><br><span style="opacity:.9">하단 공유(□↑) → <b>홈 화면에 추가</b></span>'
+      : '<b>화성플러스요양원 예약 앱 설치</b><br><span style="opacity:.9">보안 경고 없이 홈 화면에 바로 추가됩니다</span>';
+    var btns = document.createElement('div');
+    btns.style.cssText = 'display:flex;gap:6px;flex-shrink:0';
+    var ok = document.createElement('button');
+    ok.type = 'button';
+    ok.textContent = isIOS ? '설치 방법' : '설치';
+    ok.style.cssText = 'background:#fff;color:#1B2A8B;border:0;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer;font-size:13px';
+    ok.onclick = function(){
+      if (isIOS) {
+        showIosGuideModal();
+        return;
+      }
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(choice){
+        if (typeof gtag === 'function') gtag('event', 'pwa_install_prompt', { outcome: choice && choice.outcome ? choice.outcome : 'unknown' });
+      }).finally(function(){ deferredPrompt = null; if(banner) banner.remove(); });
+    };
+    btns.appendChild(ok);
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = '닫기';
+    close.style.cssText = 'background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:8px;padding:7px 10px;cursor:pointer;font-size:12px';
+    close.onclick = function(){ sessionStorage.setItem('hpblue_pwa_dismissed','1'); banner.remove(); };
+    btns.appendChild(close);
+    banner.appendChild(msg);
+    banner.appendChild(btns);
+    document.body.appendChild(banner);
+  }
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    deferredPrompt = e;
+    showInstallBanner(false);
+  });
+  window.addEventListener('appinstalled', function(){
+    if (typeof gtag === 'function') gtag('event', 'pwa_installed');
+  });
+  if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true) {
+    if (typeof gtag === 'function') gtag('event', 'pwa_launch');
+  }
+  var ua = navigator.userAgent || '';
+  var isAndroid = /Android/i.test(ua);
+  var isIOS = /iPhone|iPad|iPod/i.test(ua);
+  var isKakao = /KAKAOTALK/i.test(ua);
+  var isLine = /\bLine\//i.test(ua);
+  var isInApp = isKakao || isLine || /NAVER|Instagram|FBAN|FBAV|DaumApps|BAND|Karrot|Kakaostory|Whale\/\d.*Mobile.*wv|; wv\)/i.test(ua);
+  var curUrl = location.href;
+
+  function openExternalBrowser() {
+    if (isKakao) {
+      location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(curUrl);
+      return;
+    }
+    if (isLine) {
+      var sep = curUrl.indexOf('?') >= 0 ? '&' : '?';
+      if (!/[?&]openExternalBrowser=1/.test(curUrl)) {
+        location.href = curUrl + sep + 'openExternalBrowser=1';
+      }
+      return;
+    }
+    if (isAndroid) {
+      var noProto = curUrl.replace(/^https?:\/\//i, '');
+      location.href = 'intent://' + noProto + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(curUrl) + ';end';
+    }
+  }
+
+  if (isInApp && !sessionStorage.getItem('hpblue_ext_tried')) {
+    sessionStorage.setItem('hpblue_ext_tried', '1');
+    if (isKakao || isLine || isAndroid) {
+      openExternalBrowser();
+    }
+  }
+  function showManualBanner(title, desc, btnLabel, onBtn) {
+    if (banner || sessionStorage.getItem('hpblue_pwa_dismissed')) return;
+    banner = document.createElement('div');
+    banner.style.cssText = 'position:fixed;left:12px;right:12px;bottom:14px;z-index:9999;background:#1B2A8B;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:inherit;font-size:13px;line-height:1.4';
+    var msg = document.createElement('div');
+    msg.innerHTML = '<b>' + title + '</b><br><span style="opacity:.9">' + desc + '</span>';
+    var btns = document.createElement('div');
+    btns.style.cssText = 'display:flex;gap:6px;flex-shrink:0';
+    if (btnLabel && onBtn) {
+      var act = document.createElement('button');
+      act.type = 'button';
+      act.textContent = btnLabel;
+      act.style.cssText = 'background:#fff;color:#1B2A8B;border:0;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer;font-size:13px';
+      act.onclick = onBtn;
+      btns.appendChild(act);
+    }
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = '닫기';
+    close.style.cssText = 'background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:8px;padding:7px 10px;cursor:pointer;font-size:12px';
+    close.onclick = function(){ sessionStorage.setItem('hpblue_pwa_dismissed','1'); banner.remove(); };
+    btns.appendChild(close);
+    banner.appendChild(msg);
+    banner.appendChild(btns);
+    document.body.appendChild(banner);
+  }
+  if (isInApp) {
+    window.addEventListener('load', function(){
+      setTimeout(function(){
+        var canForceOpen = isKakao || isLine || isAndroid;
+        showManualBanner(
+          '외부 브라우저에서 열기',
+          isIOS && !isKakao
+            ? '공유(□↑) → <b>Safari로 열기</b> 후 홈 화면에 추가해 주세요'
+            : (isIOS ? '사파리(Safari)에서 열려야 홈 화면에 앱으로 추가할 수 있어요' : '크롬 등 기본 브라우저에서 열려야 홈 화면에 앱으로 추가할 수 있어요'),
+          canForceOpen ? '브라우저 열기' : '주소 복사',
+          function(){
+            if (canForceOpen) {
+              openExternalBrowser();
+            } else if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(curUrl).then(function(){ pwaToast('주소가 복사되었습니다. 사파리에 붙여넣어 주세요.'); });
+            }
+          }
+        );
+      }, 900);
+    });
+  } else if (isIOS && !/CriOS|FxiOS|EdgiOS/i.test(ua)) {
+    window.addEventListener('load', function(){ setTimeout(function(){ showInstallBanner(true); }, 1200); });
+  } else if (isIOS) {
+    window.addEventListener('load', function(){
+      setTimeout(function(){
+        showManualBanner(
+          '사파리(Safari)에서 열기',
+          '<b>Safari</b>에서 열어야 아이폰 홈 화면에 앱으로 추가할 수 있어요',
+          '주소 복사',
+          function(){
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(curUrl).then(function(){ pwaToast('주소가 복사되었어요! Safari 주소창에 붙여넣어 주세요.'); });
+            } else {
+              pwaToast('주소창 링크를 복사해 Safari에서 열어 주세요.');
+            }
+          }
+        );
+      }, 1200);
+    });
+  } else if (isAndroid) {
+    window.addEventListener('load', function(){
+      setTimeout(function(){
+        if (!deferredPrompt) {
+          showManualBanner(
+            '화성플러스요양원 예약 앱 설치',
+            '브라우저 메뉴(⋮ 또는 ≡) → <b>홈 화면에 추가</b> 또는 <b>앱 설치</b>를 눌러 주세요'
+          );
+        }
+      }, 2200);
+    });
+  }
+})();
+</script>
+</body>
+</html>
